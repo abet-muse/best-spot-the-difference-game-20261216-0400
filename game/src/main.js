@@ -1,0 +1,161 @@
+// Frostlight: Second Snowfall — bootstrap, painting and input.
+// The state module owns the rules; this file only shows them and
+// forwards clicks and keys. A ?scene=&found=&score=&clock= query can
+// stage a real mid-hunt state (used for the entry screenshots).
+
+import { SCENES } from "./levels.js";
+import {
+  newGame, remaining, clickPlate, useHint, goScene, restartScene, tick,
+} from "./state.js";
+import { chime } from "./sound.js";
+
+const game = newGame();
+const $ = (id) => document.getElementById(id);
+const plates = [$("plateA"), $("plateB")];
+
+function stageFromQuery() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has("scene")) return;
+  goScene(game, Number(q.get("scene")) || 0);
+  const found = (q.get("found") || "").split(",").filter((s) => s !== "");
+  found.forEach((s) => game.found[game.scene].add(Number(s)));
+  if (q.has("score")) game.score = Number(q.get("score")) || 0;
+  if (q.has("clock")) game.secondsLeft = Number(q.get("clock")) || 0;
+  if (q.has("misses")) game.misses[game.scene] = Number(q.get("misses")) || 0;
+  if (remaining(game) === 0 && found.length) {
+    game.cleared = true;
+    game.message = "Every difference found — scene cleared!";
+  } else if (found.length) {
+    const last = SCENES[game.scene].diffs[Number(found[found.length - 1])];
+    if (last) game.message = "Found: " + last.label + ".";
+  }
+  game.staged = true;
+}
+
+function ringEl(d) {
+  const el = document.createElement("div");
+  el.className = "ring";
+  const size = Math.max(52, Math.min(150, d.r * 2 * 624));
+  el.style.width = size + "px";
+  el.style.height = size + "px";
+  el.style.left = d.x * 100 + "%";
+  el.style.top = d.y * 100 + "%";
+  el.innerHTML = '<div class="tick">✓</div>';
+  return el;
+}
+
+function paint() {
+  const scene = SCENES[game.scene];
+  $("sceneName").textContent = scene.name;
+  const mins = Math.floor(game.secondsLeft / 60);
+  const secs = Math.floor(game.secondsLeft % 60);
+  $("clock").textContent = mins + ":" + String(secs).padStart(2, "0");
+  $("score").textContent = game.score;
+  const left = remaining(game);
+  $("badgeN").textContent = left;
+  $("leftBig").textContent = left + " LEFT";
+  $("message").textContent = game.message;
+
+  plates.forEach((plate, side) => {
+    const img = plate.querySelector("img.art");
+    const src = side === 0 ? scene.a : scene.b;
+    if (!img.src.endsWith(src)) img.src = src;
+    plate.querySelectorAll(".ring,.hintGlow,.missX").forEach((n) => n.remove());
+    game.found[game.scene].forEach((i) => plate.appendChild(ringEl(scene.diffs[i])));
+    if (game.hintIndex >= 0 && performance.now() < game.hintUntil) {
+      const d = scene.diffs[game.hintIndex];
+      const glow = document.createElement("div");
+      glow.className = "hintGlow";
+      glow.style.width = glow.style.height = "120px";
+      glow.style.left = d.x * 100 + "%";
+      glow.style.top = d.y * 100 + "%";
+      plate.appendChild(glow);
+    }
+    if (game.lastMiss && performance.now() - game.lastMiss.at < 900) {
+      const x = document.createElement("div");
+      x.className = "missX";
+      x.textContent = "✕";
+      x.style.left = game.lastMiss.x * 100 + "%";
+      x.style.top = game.lastMiss.y * 100 + "%";
+      plate.appendChild(x);
+    }
+  });
+
+  $("pips").innerHTML = scene.diffs
+    .map((_, i) => '<div class="pip' + (game.found[game.scene].has(i) ? " on" : "") + '"></div>')
+    .join("");
+
+  const chips = [...game.found[game.scene]].sort((a, b) => a - b)
+    .map((i) => '<span class="chip">✓ ' + scene.diffs[i].chip + "</span>");
+  $("chips").innerHTML = chips.length
+    ? chips.join("")
+    : '<span class="chip none">Nothing found yet — click a difference in either picture</span>';
+
+  $("cards").innerHTML = SCENES.map((s, i) => {
+    const done = game.found[i].size;
+    return '<div class="card' + (i === game.scene ? " active" : "") + '" data-scene="' + i + '">' +
+      '<img src="' + s.a + '" alt="' + s.name + '">' +
+      (i === game.scene ? '<div class="here">● YOU ARE HERE</div>' : "") +
+      '<div class="cap"><span>Scene ' + (i + 1) + " · " + s.short + "</span>" +
+      "<small>" + done + " / " + s.diffs.length + " found</small></div></div>";
+  }).join("");
+  document.querySelectorAll(".card").forEach((card) => {
+    card.addEventListener("click", () => { goScene(game, Number(card.dataset.scene)); paint(); });
+  });
+
+  $("clear").classList.toggle("show", game.cleared);
+  if (game.cleared) {
+    $("clearText").textContent =
+      scene.name + " solved with " + game.misses[game.scene] +
+      (game.misses[game.scene] === 1 ? " miss" : " misses") + " and " +
+      game.hints[game.scene] + (game.hints[game.scene] === 1 ? " hint" : " hints") +
+      " · score " + game.score;
+    $("nextBtn").textContent =
+      game.scene < SCENES.length - 1 ? "Next scene →" : "Play again from Scene 1";
+  }
+}
+
+plates.forEach((plate) => {
+  plate.addEventListener("click", (ev) => {
+    const r = plate.getBoundingClientRect();
+    const x = (ev.clientX - r.left) / r.width;
+    const y = (ev.clientY - r.top) / r.height;
+    const result = clickPlate(game, x, y);
+    if (result === "found") chime(game.cleared ? "clear" : "found");
+    else if (result === "miss") chime("miss");
+    paint();
+  });
+});
+
+$("hintBtn").addEventListener("click", () => {
+  if (useHint(game) >= 0) chime("hint");
+  paint();
+});
+
+$("nextBtn").addEventListener("click", () => {
+  goScene(game, game.scene < SCENES.length - 1 ? game.scene + 1 : 0);
+  paint();
+});
+
+window.addEventListener("keydown", (ev) => {
+  const k = ev.key.toLowerCase();
+  if (k === "h") { if (useHint(game) >= 0) chime("hint"); }
+  else if (k === "r") restartScene(game);
+  else if (k >= "1" && k <= "3") goScene(game, Number(k) - 1);
+  else if (k === "n" && game.cleared) {
+    goScene(game, game.scene < SCENES.length - 1 ? game.scene + 1 : 0);
+  } else return;
+  paint();
+});
+
+stageFromQuery();
+paint();
+
+// The clock runs in real play; a staged screenshot state holds still.
+let last = performance.now();
+setInterval(() => {
+  const now = performance.now();
+  if (!game.staged) tick(game, (now - last) / 1000);
+  last = now;
+  paint();
+}, 500);
