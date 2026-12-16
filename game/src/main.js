@@ -270,6 +270,7 @@ $("nextBtn").addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", (ev) => {
+  if (typeof coverUp !== "undefined" && coverUp) return;
   const k = ev.key.toLowerCase();
   if (k === "h") { if (useHint(game) >= 0) chime("hint"); }
   else if (k === "r") restartScene(game);
@@ -283,11 +284,35 @@ window.addEventListener("keydown", (ev) => {
 stageFromQuery();
 paint();
 
+// Attract cover: a fresh visit opens on the poster (hero plate,
+// title, twin-plate proof, scene cards); staged screenshot states
+// skip it unless ?cover=1 asks for the poster over the staged hunt.
+// The clock holds still behind the cover — the hunt starts when
+// the player does.
+const coverQuery = new URLSearchParams(location.search);
+let coverUp = !coverQuery.has("scene") || coverQuery.has("cover");
+function paintCover() { $("cover").classList.toggle("show", coverUp); }
+function startHunt(scene) {
+  coverUp = false;
+  paintCover();
+  if (scene !== undefined) goScene(game, scene);
+  paint();
+}
+$("startBtn").addEventListener("click", () => { chime("found"); startHunt(0); });
+document.querySelectorAll("#cover .sceneCard").forEach((card) => {
+  card.addEventListener("click", () => startHunt(Number(card.dataset.scene)));
+});
+window.addEventListener("keydown", (ev) => {
+  if (!coverUp) return;
+  if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); startHunt(0); }
+});
+paintCover();
+
 // The clock runs in real play; a staged screenshot state holds still.
 let last = performance.now();
 setInterval(() => {
   const now = performance.now();
-  if (!game.staged) tick(game, (now - last) / 1000);
+  if (!game.staged && !coverUp) tick(game, (now - last) / 1000);
   last = now;
   paint();
 }, 500);
