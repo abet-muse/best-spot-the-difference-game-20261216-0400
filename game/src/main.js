@@ -94,6 +94,10 @@ function paint() {
   const mins = Math.floor(game.secondsLeft / 60);
   const secs = Math.floor(game.secondsLeft % 60);
   $("clock").textContent = mins + ":" + String(secs).padStart(2, "0");
+  // Expired clock reads red until the scene clears; staged shots
+  // all sit above 0:00, so their pixels never change.
+  $("clock").classList.toggle(
+    "expired", game.secondsLeft <= 0 && !game.cleared);
   $("score").textContent = game.score;
   // Streak pill: visible only while a bonus streak is live
   // (streak >= 2, scene not cleared); a miss or hint resets

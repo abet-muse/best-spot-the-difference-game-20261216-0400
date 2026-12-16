@@ -12,6 +12,11 @@ export function newGame() {
     misses: SCENES.map(() => 0),
     hints: SCENES.map(() => 0),
     secondsLeft: SCENE_SECONDS,
+    // Soft timeout: the cover promises a clock that runs out, so
+    // hitting 0:00 says so once per scene attempt (message + red
+    // clock) instead of clamping silently. Play continues; only
+    // the clear time-bonus is gone (secondsLeft * 2 = 0).
+    timeoutNotified: false,
     score: 0,
     // Net score each scene has contributed (finds + clear bonus
     // - hint costs). Restarting a scene deducts its positive net,
@@ -105,6 +110,12 @@ export function clickPlate(game, x, y) {
   game.message = isWarm
     ? "Close — look right around there (-5s)"
     : "Not there — five seconds melt away.";
+  // A miss can be what empties the clock: say so in the same
+  // breath, once, rather than leaving a silent 0:00.
+  if (game.secondsLeft === 0 && !game.timeoutNotified) {
+    game.timeoutNotified = true;
+    game.message += " The clock ran out — keep hunting, no time bonus left.";
+  }
   game.lastMiss = { x, y, at: now, warm: isWarm };
   return "miss";
 }
@@ -153,6 +164,7 @@ export function useHint(game) {
 export function goScene(game, index) {
   game.scene = Math.max(0, Math.min(SCENES.length - 1, index));
   game.secondsLeft = SCENE_SECONDS;
+  game.timeoutNotified = false;
   game.secondsSinceFind = 0;
   game.cleared = remaining(game) === 0;
   game.hintIndex = -1;
@@ -176,6 +188,7 @@ export function restartScene(game) {
   game.lastMiss = null;
   game.lastFind = null;
   game.secondsLeft = SCENE_SECONDS;
+  game.timeoutNotified = false;
   game.cleared = false;
   game.streak = 0;
   game.hintIndex = -1;
@@ -210,5 +223,13 @@ export function tick(game, dtSeconds) {
     game.stuckNudgeShown[game.scene] = true;
     game.message =
       "Stuck on the remaining differences? Try Hint to highlight a subtle spot.";
+  }
+  // Soft timeout, once per attempt, after the stuck nudge so the
+  // clock news wins the tick it lands on. Clicks, finds and hints
+  // all keep working at 0:00; the red clock (main.js) persists.
+  if (game.secondsLeft === 0 && !game.timeoutNotified) {
+    game.timeoutNotified = true;
+    game.message =
+      "The clock ran out — keep hunting, no time bonus left.";
   }
 }
