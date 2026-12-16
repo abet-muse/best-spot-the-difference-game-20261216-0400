@@ -49,6 +49,16 @@
                   box-shadow: inset 0 0 12px rgba(6,12,24,.30); pointer-events: none; }
   .plate img.art { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none;
                    filter: saturate(1.09) contrast(1.05) brightness(1.01); }
+  /* Per-scene lighting identity: same grade on both plates, so the
+     hunt stays fair while each scene reads as its own chapter —
+     station cold blue, glasshouse green glass, bakery warm amber.
+     Tint rides the plate ::after (under tags/rings), never the HUD. */
+  body[data-scene="0"] .plate img.art { filter: saturate(1.04) contrast(1.08) brightness(0.99); }
+  body[data-scene="0"] .plate::after { background: rgba(56,120,210,.10); }
+  body[data-scene="1"] .plate img.art { filter: saturate(1.08) contrast(1.05) brightness(1.01); }
+  body[data-scene="1"] .plate::after { background: rgba(70,165,130,.08); }
+  body[data-scene="2"] .plate img.art { filter: saturate(1.08) contrast(1.05) brightness(1.0); }
+  body[data-scene="2"] .plate::after { background: rgba(255,166,66,.07); }
   .plate .tag { position: absolute; z-index: 2; top: 10px; left: 10px; padding: 4px 14px; border-radius: 999px;
                 background: rgba(10,18,34,.9); border: 1px solid rgba(214,174,92,.55);
                 box-shadow: 0 2px 6px rgba(0,0,0,.45);
