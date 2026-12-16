@@ -75,7 +75,13 @@ export function clickPlate(game, x, y) {
     // (the clear time-bonus stays in the modal/HUD, not floated).
     game.lastFind = { x: diffs[best].x, y: diffs[best].y, points, at: now };
     game.message = "Found: " + diffs[best].label + ".";
-    game.hintIndex = -1;
+    // A paid hint survives finding a different difference: only
+    // finding the hinted one (or clearing the scene) spends it,
+    // so re-pressing Hint to extend the glow stays free.
+    if (best === game.hintIndex || remaining(game) === 0) {
+      game.hintIndex = -1;
+      game.hintUntil = 0;
+    }
     if (remaining(game) === 0) {
       game.cleared = true;
       game.score += Math.max(0, game.secondsLeft) * 2;
@@ -164,6 +170,16 @@ export function restartScene(game) {
 
 export function tick(game, dtSeconds) {
   if (game.cleared) return;
+  // Hint glow expiry: drop the spent hint and its status line
+  // (only if no newer find/miss message has replaced it). A
+  // staged hintUntil of Infinity never expires.
+  if (game.hintIndex >= 0 && performance.now() >= game.hintUntil) {
+    game.hintIndex = -1;
+    game.hintUntil = 0;
+    if (game.message === "Hint active — search inside the dashed rings.") {
+      game.message = SCENES[game.scene].intro;
+    }
+  }
   game.secondsLeft = Math.max(0, game.secondsLeft - dtSeconds);
   game.secondsSinceFind += dtSeconds;
   // One stuck nudge per scene: after 3 misses or 45s without a find,
