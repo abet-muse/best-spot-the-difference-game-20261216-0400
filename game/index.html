@@ -122,7 +122,12 @@
            width: 52px; height: 52px; border-radius: 50%; text-align: center;
            background: radial-gradient(circle at 35% 30%, #1b2b4d, #111c33 72%);
            border: 3px solid #e0b84b; box-shadow: 0 2px 6px rgba(0,0,0,.55), 0 0 0 1px #0b111e;
-           display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+           display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none;
+           transition: opacity .18s ease; }
+  /* Cleared: the modal owns frame centre and the status bar already
+     reads 0 LEFT, so the badge fades out instead of peeking half-
+     clipped from under the modal's bottom edge. */
+  #badge.hidden { opacity: 0; }
   #badge .n { font-size: 26px; line-height: 1; font-weight: 700; color: #fff8e7; }
   #badge .l { display: none; }
   #status { height: 92px; margin-top: 10px; display: flex; align-items: stretch; gap: 14px;
@@ -203,6 +208,7 @@
     .card img { transition: none; }
     .floater.gain, .floater.loss { animation: floatFade .6s ease-out forwards; }
     #streak.pop { animation: none; }
+    #badge { transition: none; }
   }
   @keyframes floatFade {
     from { transform: translate(-50%, -170%); opacity: 1; }
