@@ -17,8 +17,8 @@ export const SCENES = [
       { x: 0.765, y: 0.14, r: 0.075, label: "The full moon thinned to a crescent", chip: "Moon → crescent" },
       { x: 0.8, y: 0.66, r: 0.13, label: "The locomotive turned crimson", chip: "Locomotive crimson" },
       { x: 0.385, y: 0.8, r: 0.055, label: "The snowman's scarf turned teal", chip: "Scarf teal" },
-      { x: 0.457, y: 0.465, r: 0.045, label: "The signal lantern turned green", chip: "Signal green" },
-      { x: 0.178, y: 0.24, r: 0.05, label: "The tower clock went dark", chip: "Clock dark" },
+      { x: 0.457, y: 0.465, r: 0.06, label: "The signal lantern turned green", chip: "Signal green" },
+      { x: 0.178, y: 0.24, r: 0.065, label: "The tower clock went dark", chip: "Clock dark" },
     ],
   },
   {
