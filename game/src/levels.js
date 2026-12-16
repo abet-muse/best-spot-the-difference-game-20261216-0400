@@ -39,7 +39,7 @@ export const SCENES = [
     intro: "Warm air, cold glass — and five quiet changes among the leaves.",
     diffs: [
       { x: 0.325, y: 0.68, r: 0.065, hitR: 0.075, subtletyRank: 5, label: "The white cat turned black", chip: "Cat black" },
-      { x: 0.815, y: 0.875, r: 0.07, subtletyRank: 2, label: "The watering can turned teal", chip: "Can teal" },
+      { x: 0.815, y: 0.87, r: 0.064, hitR: 0.07, subtletyRank: 2, label: "The watering can turned teal", chip: "Can teal" },
       { x: 0.105, y: 0.708, r: 0.073, hitR: 0.085, subtletyRank: 3, label: "The magenta orchids turned gold", chip: "Orchids gold" },
       { x: 0.908, y: 0.462, r: 0.065, hitR: 0.075, subtletyRank: 1, label: "The oranges became red apples", chip: "Oranges → apples" },
       { x: 0.64, y: 0.16, r: 0.1, subtletyRank: 4, label: "The sky beyond the dome turned to sunset", chip: "Sunset sky" },
