@@ -22,6 +22,7 @@ function stageFromQuery() {
   if (q.has("score")) game.score = Number(q.get("score")) || 0;
   if (q.has("clock")) game.secondsLeft = Number(q.get("clock")) || 0;
   if (q.has("misses")) game.misses[game.scene] = Number(q.get("misses")) || 0;
+  if (q.has("streak")) game.streak = Number(q.get("streak")) || 0;
   if (remaining(game) === 0 && found.length) {
     game.cleared = true;
     game.message = "Every difference found — scene cleared!";
@@ -75,6 +76,25 @@ function paint() {
   const secs = Math.floor(game.secondsLeft % 60);
   $("clock").textContent = mins + ":" + String(secs).padStart(2, "0");
   $("score").textContent = game.score;
+  // Streak pill: visible only while a bonus streak is live
+  // (streak >= 2, scene not cleared); a miss or hint resets
+  // game.streak in the state module, so it vanishes at once.
+  const streakEl = $("streak");
+  const streakShown = game.streak >= 2 && !game.cleared
+    ? Math.min(game.streak, 5) : 0;
+  if (streakShown) {
+    const label = "⚡ ×" + streakShown;
+    if (streakEl.textContent !== label) {
+      streakEl.textContent = label;
+      streakEl.classList.remove("pop");
+      void streakEl.offsetWidth; // restart the pop animation
+      streakEl.classList.add("pop");
+    }
+    streakEl.classList.add("show");
+  } else {
+    streakEl.classList.remove("show", "pop");
+    streakEl.textContent = "";
+  }
   const left = remaining(game);
   $("badgeN").textContent = left;
   $("leftBig").textContent = left + " LEFT";
