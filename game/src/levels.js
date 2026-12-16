@@ -23,7 +23,7 @@ export const SCENES = [
     diffs: [
       { x: 0.765, y: 0.14, r: 0.075, subtletyRank: 4, label: "The full moon thinned to a crescent", chip: "Moon → crescent" },
       { x: 0.8, y: 0.66, r: 0.13, subtletyRank: 5, label: "The locomotive turned crimson", chip: "Locomotive crimson" },
-      { x: 0.385, y: 0.8, r: 0.07, subtletyRank: 1, label: "The snowman's scarf turned teal", chip: "Scarf teal" },
+      { x: 0.385, y: 0.775, r: 0.056, hitR: 0.07, subtletyRank: 1, label: "The snowman's scarf turned teal", chip: "Scarf teal" },
       { x: 0.457, y: 0.465, r: 0.054, hitR: 0.065, subtletyRank: 2, label: "The signal lantern turned green", chip: "Signal green" },
       { x: 0.178, y: 0.24, r: 0.065, subtletyRank: 3, label: "The tower clock went dark", chip: "Clock dark" },
     ],
