@@ -11,6 +11,11 @@ import {
 import { chime } from "./sound.js";
 
 const game = newGame();
+// The clear modal can be dismissed to admire all five rings; the
+// dismissal is view-only state, reset whenever the scene changes
+// or stops being cleared, so a fresh clear always shows it.
+let clearDismissed = false;
+let clearScene = -1;
 const $ = (id) => document.getElementById(id);
 const plates = [$("plateA"), $("plateB")];
 
@@ -244,7 +249,12 @@ function paint() {
       ?.focus({ preventScroll: true });
   }
 
-  $("clear").classList.toggle("show", game.cleared);
+  if (!game.cleared || game.scene !== clearScene) clearDismissed = false;
+  if (game.cleared) clearScene = game.scene;
+  const summaryUp = game.cleared && clearDismissed;
+  $("clear").classList.toggle("show", game.cleared && !clearDismissed);
+  $("summaryBtn").classList.toggle("show", summaryUp);
+  $("hintBtn").style.display = summaryUp ? "none" : "";
   $("hintBtn").disabled = game.cleared;
   // While the lantern glow is lit the button itself glows, so the
   // golden halo on the plates is explained by the UI state.
@@ -309,6 +319,25 @@ function clearPrimary() {
 }
 $("nextBtn").addEventListener("click", clearPrimary);
 
+// Dismiss/reopen the clear summary. Plate clicks stay locked by
+// state (clickPlate returns "done" once cleared), so inspecting
+// the rings can never cost a miss.
+function dismissClear() {
+  if (!game.cleared) return;
+  clearDismissed = true;
+  paint();
+  $("summaryBtn").focus({ preventScroll: true });
+}
+$("viewSceneBtn").addEventListener("click", dismissClear);
+$("clear").addEventListener("click", (ev) => {
+  if (ev.target === $("clear")) dismissClear();
+});
+$("summaryBtn").addEventListener("click", () => {
+  clearDismissed = false;
+  paint();
+  $("nextBtn").focus({ preventScroll: true });
+});
+
 window.addEventListener("keydown", (ev) => {
   if (typeof coverUp !== "undefined" && coverUp) return;
   const k = ev.key.toLowerCase();
@@ -316,6 +345,7 @@ window.addEventListener("keydown", (ev) => {
   else if (k === "r") restartScene(game);
   else if (k >= "1" && k <= "3") goScene(game, Number(k) - 1);
   else if (k === "n" && game.cleared) { clearPrimary(); return; }
+  else if (k === "escape" && game.cleared && !clearDismissed) { dismissClear(); return; }
   else return;
   paint();
 });
