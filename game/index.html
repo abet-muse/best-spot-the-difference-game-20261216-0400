@@ -46,6 +46,11 @@
           padding: 3px 9px; border-radius: 999px; background: rgba(11,18,28,.72);
           border: 1px solid rgba(243,226,179,.16); color: rgba(250,241,214,.95); }
   .hud b { color: #ffd98a; }
+  /* Soft timeout: at 0:00 the clock turns red and breathes;
+     play continues, only the time bonus is gone. */
+  #clock.expired { color: #ff8a75; animation: clockExpired 1.6s ease-in-out infinite; }
+  @keyframes clockExpired { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) { #clock.expired { animation: none; } }
   /* Streak pill: the consecutive-find bonus (100 + min(50,
      streak*10) points) was an invisible ghost system; show it
      only at streak >= 2 so the header stays quiet otherwise. */
