@@ -78,9 +78,20 @@ function paint() {
       const d = scene.diffs[game.hintIndex];
       const glow = document.createElement("div");
       glow.className = "hintGlow";
-      glow.style.width = glow.style.height = "120px";
-      glow.style.left = d.x * 100 + "%";
-      glow.style.top = d.y * 100 + "%";
+      // Scale the glow to the difference (fixed 120px was smaller
+      // than the locomotive and clipped on edge diffs); shift the
+      // centre inward before ever shrinking below the object.
+      const ringD = Math.min(
+        Math.max(52, Math.min(150, d.r * 2 * 624)),
+        2 * (Math.min(d.x, 1 - d.x) * 624 - 4),
+        2 * (Math.min(d.y, 1 - d.y) * 351 - 4),
+      );
+      const size = Math.max(88, Math.min(176, ringD * 1.1));
+      const cx = Math.max(size / 2 + 4, Math.min(624 - size / 2 - 4, d.x * 624));
+      const cy = Math.max(size / 2 + 4, Math.min(351 - size / 2 - 4, d.y * 351));
+      glow.style.width = glow.style.height = size + "px";
+      glow.style.left = (cx / 624) * 100 + "%";
+      glow.style.top = (cy / 351) * 100 + "%";
       plate.appendChild(glow);
     }
     if (game.lastMiss && performance.now() - game.lastMiss.at < 900) {
