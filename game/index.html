@@ -91,11 +91,12 @@
   /* Hint lantern light: a wide soft halo, centre transparent so
      the difference stays crisp, thin dashed rim — never confusable
      with the solid gold found rings at thumbnail size. */
-  .hintGlow { position: absolute; z-index: 2; border: 2.5px dashed rgba(255,233,168,.82); border-radius: 50%;
+  .hintGlow { position: absolute; z-index: 2; border: 3.5px dashed #fff7d6; border-radius: 50%;
               background: radial-gradient(circle, transparent 52%, rgba(255,233,168,.15) 78%, transparent 100%);
               transform: translate(-50%, -50%); pointer-events: none;
-              box-shadow: 0 0 34px 12px rgba(255,214,120,.48); animation: pulse 0.8s ease-in-out infinite alternate; }
-  @keyframes pulse { from { opacity: .45; } to { opacity: 1; } }
+              box-shadow: 0 0 0 1.5px rgba(10,20,16,.55), 0 0 18px 6px rgba(255,214,120,.38);
+              animation: pulse 0.8s ease-in-out infinite alternate; }
+  @keyframes pulse { from { opacity: .65; } to { opacity: 1; } }
   .missX { position: absolute; transform: translate(-50%, -50%); color: #ff5d5d; font-size: 34px;
            font-family: sans-serif; font-weight: 700; text-shadow: 0 2px 6px #000; pointer-events: none; }
   .missX.warm { color: #f0c26b; font-size: 40px; opacity: .92;
@@ -204,7 +205,7 @@
     box-shadow: 0 0 0 5px rgba(10,18,36,.85), 0 0 14px rgba(255,209,102,.45);
   }
   @media (prefers-reduced-motion: reduce) {
-    .hintGlow { animation: none; opacity: 1; box-shadow: 0 0 34px 12px rgba(255,214,120,.55); }
+    .hintGlow { animation: none; opacity: 1; box-shadow: 0 0 0 1.5px rgba(10,20,16,.55), 0 0 18px 6px rgba(255,214,120,.45); }
     .card img { transition: none; }
     .floater.gain, .floater.loss { animation: floatFade .6s ease-out forwards; }
     #streak.pop { animation: none; }
