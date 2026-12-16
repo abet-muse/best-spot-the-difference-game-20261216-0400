@@ -16,7 +16,7 @@ export const SCENES = [
     diffs: [
       { x: 0.765, y: 0.14, r: 0.075, label: "The full moon thinned to a crescent", chip: "Moon → crescent" },
       { x: 0.8, y: 0.66, r: 0.13, label: "The locomotive turned crimson", chip: "Locomotive crimson" },
-      { x: 0.385, y: 0.8, r: 0.055, label: "The snowman's scarf turned teal", chip: "Scarf teal" },
+      { x: 0.385, y: 0.8, r: 0.07, label: "The snowman's scarf turned teal", chip: "Scarf teal" },
       { x: 0.457, y: 0.465, r: 0.06, label: "The signal lantern turned green", chip: "Signal green" },
       { x: 0.178, y: 0.24, r: 0.065, label: "The tower clock went dark", chip: "Clock dark" },
     ],
@@ -30,7 +30,7 @@ export const SCENES = [
     intro: "Warm air, cold glass — and five quiet changes among the leaves.",
     diffs: [
       { x: 0.35, y: 0.68, r: 0.065, label: "The white cat turned black", chip: "Cat black" },
-      { x: 0.815, y: 0.875, r: 0.06, label: "The watering can turned teal", chip: "Can teal" },
+      { x: 0.815, y: 0.875, r: 0.07, label: "The watering can turned teal", chip: "Can teal" },
       { x: 0.105, y: 0.705, r: 0.085, label: "The magenta orchids turned gold", chip: "Orchids gold" },
       { x: 0.915, y: 0.47, r: 0.075, label: "The oranges became red apples", chip: "Oranges → apples" },
       { x: 0.64, y: 0.16, r: 0.1, label: "The sky beyond the dome turned to sunset", chip: "Sunset sky" },
@@ -45,10 +45,10 @@ export const SCENES = [
     intro: "Morning bread, fresh snow, and a lane that is not quite itself.",
     diffs: [
       { x: 0.415, y: 0.29, r: 0.11, label: "The awning stripes turned teal", chip: "Awning teal" },
-      { x: 0.41, y: 0.86, r: 0.06, label: "The brown dog turned white", chip: "Dog white" },
+      { x: 0.41, y: 0.86, r: 0.07, label: "The brown dog turned white", chip: "Dog white" },
       { x: 0.79, y: 0.8, r: 0.09, label: "The bicycle turned red", chip: "Bicycle red" },
       { x: 0.93, y: 0.28, r: 0.07, label: "The pine baubles turned blue", chip: "Baubles blue" },
-      { x: 0.045, y: 0.72, r: 0.055, label: "The pumpkins turned white", chip: "Pumpkins white" },
+      { x: 0.045, y: 0.72, r: 0.065, label: "The pumpkins turned white", chip: "Pumpkins white" },
     ],
   },
 ];
