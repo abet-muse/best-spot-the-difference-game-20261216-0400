@@ -124,9 +124,10 @@ export function useHint(game) {
   }
   game.hints[game.scene] += 1;
   game.score = Math.max(0, game.score - 30);
+  game.streak = 0;
   game.hintIndex = target;
   game.hintUntil = now + 2600;
-  game.message = "The hint lantern flickers… follow its glow.";
+  game.message = "Hint active — search the golden glow.";
   return game.hintIndex;
 }
 

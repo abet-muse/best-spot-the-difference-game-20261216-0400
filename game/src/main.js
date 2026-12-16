@@ -6,6 +6,7 @@
 import { SCENES } from "./levels.js";
 import {
   newGame, remaining, clickPlate, useHint, goScene, restartScene, tick,
+  selectSubtlestUnfoundDiff,
 } from "./state.js";
 import { chime } from "./sound.js";
 
@@ -29,6 +30,19 @@ function stageFromQuery() {
   } else if (found.length) {
     const last = SCENES[game.scene].diffs[Number(found[found.length - 1])];
     if (last) game.message = "Found: " + last.label + ".";
+  }
+  // ?hint=1 stages the hint lantern lit on the subtlest unfound
+  // difference, exactly as useHint leaves it (streak spent, glow
+  // held at peak instead of pulsing, so a still capture reads).
+  if (q.has("hint") && !game.cleared) {
+    const target = selectSubtlestUnfoundDiff(game);
+    if (target >= 0) {
+      game.hints[game.scene] = 1;
+      game.streak = 0;
+      game.hintIndex = target;
+      game.hintUntil = Infinity;
+      game.message = "Hint active — search the golden glow.";
+    }
   }
   game.staged = true;
 }
@@ -119,10 +133,13 @@ function paint() {
         2 * (Math.min(d.x, 1 - d.x) * 624 - 4),
         2 * (Math.min(d.y, 1 - d.y) * 351 - 4),
       );
-      const size = Math.max(88, Math.min(176, ringD * 1.1));
+      // Noticeably wider and softer than a found ring (1.35x), so
+      // at thumbnail size it reads as lantern light, not a marker.
+      const size = Math.max(110, Math.min(190, ringD * 1.35));
       const cx = Math.max(size / 2 + 4, Math.min(624 - size / 2 - 4, d.x * 624));
       const cy = Math.max(size / 2 + 4, Math.min(351 - size / 2 - 4, d.y * 351));
       glow.style.width = glow.style.height = size + "px";
+      if (game.staged) { glow.style.animation = "none"; glow.style.opacity = "1"; }
       glow.style.left = (cx / 624) * 100 + "%";
       glow.style.top = (cy / 351) * 100 + "%";
       plate.appendChild(glow);
@@ -215,6 +232,10 @@ function paint() {
 
   $("clear").classList.toggle("show", game.cleared);
   $("hintBtn").disabled = game.cleared;
+  // While the lantern glow is lit the button itself glows, so the
+  // golden halo on the plates is explained by the UI state.
+  $("hintBtn").classList.toggle(
+    "active", game.hintIndex >= 0 && performance.now() < game.hintUntil);
   if (game.cleared) {
     $("clearText").textContent =
       scene.name + " solved with " + game.misses[game.scene] +
