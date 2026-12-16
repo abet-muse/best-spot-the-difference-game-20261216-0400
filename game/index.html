@@ -25,6 +25,15 @@
   body[data-scene="0"] { --accent: #9fd0ff; --accent-soft: rgba(159,208,255,.55); --accent-glow: rgba(159,208,255,.28); }
   body[data-scene="1"] { --accent: #7fe0b2; --accent-soft: rgba(127,224,178,.55); --accent-glow: rgba(127,224,178,.28); }
   body[data-scene="2"] { --accent: #ffc37a; --accent-soft: rgba(255,195,122,.55); --accent-glow: rgba(255,195,122,.28); }
+  /* Per-scene backdrop: same radial geometry and near-black edge
+     family in every chapter, hue shifted — station navy (the body
+     default), glasshouse cool forest-emerald (kept cooler/darker
+     than the teal found chips so they still pop), bakery restrained
+     espresso-umber (top stop held down so gold HUD keeps contrast).
+     The large-area cue survives thumbnail size where the small
+     accent elements above shrink away. */
+  body[data-scene="1"] { background: radial-gradient(1200px 700px at 50% -10%, #1b3b30 0%, #0d211b 55%, #071310 100%); }
+  body[data-scene="2"] { background: radial-gradient(1200px 700px at 50% -10%, #33241c 0%, #1a1310 55%, #0e0a09 100%); }
   #sceneName { flex: 1; text-align: center; font-style: normal; font-size: 20px; font-weight: 600; line-height: 1.2; white-space: nowrap; color: var(--accent, rgba(243,234,210,.84)); }
   .hud-metrics { display: inline-flex; align-items: center; gap: 14px; height: 36px; padding: 0 14px;
                  border-radius: 8px; background: rgba(8,15,28,.55);
