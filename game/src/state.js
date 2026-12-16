@@ -51,11 +51,15 @@ export function clickPlate(game, x, y) {
   diffs.forEach((d, i) => {
     if (game.found[game.scene].has(i)) return;
     const dist = Math.hypot(x - d.x, (y - d.y) * 0.5625);
-    if (dist < d.r && dist < bestDist) {
+    // hitR decouples click forgiveness from the drawn ring: a ring
+    // tightened to frame its object (the bakery awning) keeps the
+    // wider hit circle players already earned.
+    const hitR = d.hitR ?? d.r;
+    if (dist < hitR && dist < bestDist) {
       best = i;
       bestDist = dist;
     }
-    const ratio = dist / d.r;
+    const ratio = dist / hitR;
     if (ratio >= 1 && ratio < 1.65 && ratio < warmRatio) {
       warm = i;
       warmRatio = ratio;
