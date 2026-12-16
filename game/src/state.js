@@ -108,7 +108,7 @@ export function clickPlate(game, x, y) {
     game.sceneScore[game.scene] += points;
     // Floater anchor: the difference centre, find points only
     // (the clear time-bonus stays in the modal/HUD, not floated).
-    game.lastFind = { x: diffs[best].x, y: diffs[best].y, points, at: now };
+    game.lastFind = { index: best, scene: game.scene, x: diffs[best].x, y: diffs[best].y, points, at: now };
     game.message = "Found: " + diffs[best].label + ".";
     // A paid hint survives finding a different difference: only
     // finding the hinted one (or clearing the scene) spends it,

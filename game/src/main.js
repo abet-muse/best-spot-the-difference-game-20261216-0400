@@ -52,9 +52,16 @@ function stageFromQuery() {
   game.staged = true;
 }
 
-function ringEl(d) {
+function ringEl(d, freshAgeMs) {
   const el = document.createElement("div");
   el.className = "ring";
+  // Pop-in for the just-found ring only. paint() rebuilds ring DOM
+  // twice a second, so a negative delay pins the animation to the
+  // find moment instead of restarting it on every repaint.
+  if (freshAgeMs >= 0 && freshAgeMs < 380) {
+    el.classList.add("fresh");
+    el.style.animationDelay = -freshAgeMs + "ms";
+  }
   // Edge-ring parity: keep a 68px minimum diameter (the old edge
   // cap shrank pumpkins to 48px beside 90-150px rings, reading as
   // a rendering bug at thumbnail size) and shift the rendered
@@ -137,7 +144,12 @@ function paint() {
     const src = side === 0 ? scene.a : scene.b;
     if (!img.src.endsWith(src)) img.src = src;
     plate.querySelectorAll(".ring,.hintGlow,.missX,.floater").forEach((n) => n.remove());
-    game.found[game.scene].forEach((i) => plate.appendChild(ringEl(scene.diffs[i])));
+    game.found[game.scene].forEach((i) => {
+      const fresh = !game.staged && game.lastFind &&
+        game.lastFind.scene === game.scene && game.lastFind.index === i
+        ? performance.now() - game.lastFind.at : -1;
+      plate.appendChild(ringEl(scene.diffs[i], fresh));
+    });
     if (game.hintIndex >= 0 && performance.now() < game.hintUntil) {
       const d = scene.diffs[game.hintIndex];
       const glow = document.createElement("div");
