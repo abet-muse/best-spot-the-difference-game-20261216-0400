@@ -9,7 +9,7 @@ export const SCENES = [
   {
     id: "station",
     name: "Frostlight Station",
-    short: "The Station",
+    short: "Frostlight Station",
     a: "assets/station-a.jpg",
     b: "assets/station-b.jpg",
     intro: "The night train is in, and something on the platform has changed.",
