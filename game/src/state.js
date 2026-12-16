@@ -19,6 +19,8 @@ export function newGame() {
     hintIndex: -1,
     hintUntil: 0,
     lastMiss: null,
+    warmCounts: SCENES.map((s) => s.diffs.map(() => 0)),
+    lastClickAt: -Infinity,
   };
 }
 
@@ -27,17 +29,33 @@ export function remaining(game) {
 }
 
 // A click at plate-fraction (x, y). Returns "found" | "miss" | "done".
+// A near-miss within 1.65 radii of an unfound difference still costs
+// five seconds, but says so — tiny baked differences (signal lantern,
+// baubles) should not read as false leads when clicked a few pixels
+// off. Guardrails against farming it as radar: at most two warm
+// replies per difference, and clicks faster than 600ms apart never
+// get one. The marker sits on the click, never on the target.
 export function clickPlate(game, x, y) {
   if (game.cleared) return "done";
+  const now = performance.now();
+  const rapid = now - game.lastClickAt < 600;
+  game.lastClickAt = now;
   const diffs = SCENES[game.scene].diffs;
   let best = -1;
   let bestDist = Infinity;
+  let warm = -1;
+  let warmRatio = Infinity;
   diffs.forEach((d, i) => {
     if (game.found[game.scene].has(i)) return;
     const dist = Math.hypot(x - d.x, (y - d.y) * 0.5625);
     if (dist < d.r && dist < bestDist) {
       best = i;
       bestDist = dist;
+    }
+    const ratio = dist / d.r;
+    if (ratio >= 1 && ratio < 1.65 && ratio < warmRatio) {
+      warm = i;
+      warmRatio = ratio;
     }
   });
   if (best >= 0) {
@@ -56,8 +74,13 @@ export function clickPlate(game, x, y) {
   game.misses[game.scene] += 1;
   game.streak = 0;
   game.secondsLeft = Math.max(0, game.secondsLeft - 5);
-  game.message = "Not there — five seconds melt away.";
-  game.lastMiss = { x, y, at: performance.now() };
+  const isWarm =
+    warm >= 0 && !rapid && game.warmCounts[game.scene][warm] < 2;
+  if (isWarm) game.warmCounts[game.scene][warm] += 1;
+  game.message = isWarm
+    ? "Close — look right around there (-5s)"
+    : "Not there — five seconds melt away.";
+  game.lastMiss = { x, y, at: now, warm: isWarm };
   return "miss";
 }
 
@@ -112,6 +135,8 @@ export function restartScene(game) {
   game.found[game.scene] = new Set();
   game.misses[game.scene] = 0;
   game.hints[game.scene] = 0;
+  game.warmCounts[game.scene] = SCENES[game.scene].diffs.map(() => 0);
+  game.lastMiss = null;
   game.secondsLeft = SCENE_SECONDS;
   game.cleared = false;
   game.streak = 0;

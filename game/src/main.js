@@ -108,8 +108,8 @@ function paint() {
     }
     if (game.lastMiss && performance.now() - game.lastMiss.at < 900) {
       const x = document.createElement("div");
-      x.className = "missX";
-      x.textContent = "✕";
+      x.className = game.lastMiss.warm ? "missX warm" : "missX";
+      x.textContent = game.lastMiss.warm ? "◎" : "✕";
       x.style.left = game.lastMiss.x * 100 + "%";
       x.style.top = game.lastMiss.y * 100 + "%";
       plate.appendChild(x);
