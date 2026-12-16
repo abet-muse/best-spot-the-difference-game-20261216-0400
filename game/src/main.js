@@ -112,6 +112,10 @@ function paint() {
   }
   const left = remaining(game);
   $("badgeN").textContent = left;
+  // Hide the seam badge once cleared: the modal covers frame
+  // centre and a half-clipped "0" under its edge reads as a
+  // layering bug; 0 LEFT + the five chips carry the count.
+  $("badge").classList.toggle("hidden", game.cleared);
   $("leftBig").textContent = left + " LEFT";
   $("message").textContent = game.message;
 
