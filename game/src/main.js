@@ -86,7 +86,11 @@ function ringEl(d) {
 function paint() {
   const scene = SCENES[game.scene];
   document.body.dataset.scene = game.scene;
-  $("sceneName").textContent = "Scene " + (game.scene + 1) + " · " + scene.name;
+  // Chapter header: name in the scene's lighting colour, tagline
+  // beneath in soft accent — the nightfall → warm glass → first
+  // light arc is legible in every frame, not only on the cover.
+  $("sceneName").innerHTML = scene.chapter + " · " + scene.name +
+    '<span class="sceneTag">' + scene.tagline + "</span>";
   const mins = Math.floor(game.secondsLeft / 60);
   const secs = Math.floor(game.secondsLeft % 60);
   $("clock").textContent = mins + ":" + String(secs).padStart(2, "0");
@@ -210,14 +214,16 @@ function paint() {
     ? document.activeElement.dataset.scene : null;
   $("cards").innerHTML = SCENES.map((s, i) => {
     const done = game.found[i].size;
-    const label = "Scene " + (i + 1) + " · " + s.name + " (" + done + "/" +
+    const label = s.chapter + " · " + s.name + " — " + s.tagline +
+      " (" + done + "/" +
       s.diffs.length + " found)" + (i === game.scene ? ", current scene" : "");
     return '<div class="card' + (i === game.scene ? " active" : "") + '" data-scene="' + i +
       '" tabindex="0" role="button" aria-pressed="' + (i === game.scene) +
       '" aria-label="' + label + '">' +
       '<img src="' + s.a + '" alt="' + s.name + '">' +
       (i === game.scene ? '<div class="here">● YOU ARE HERE</div>' : "") +
-      '<div class="cap"><span>Scene ' + (i + 1) + " · " + s.short + "</span>" +
+      '<div class="cap"><span>' + s.chapter + " · " + s.short +
+      '<em class="cardTag">' + s.tagline + "</em></span>" +
       '<small class="' + (done === 0 ? "zero" : "") + '">' + done + " / " + s.diffs.length + "</small></div></div>";
   }).join("");
   document.querySelectorAll(".card").forEach((card) => {
@@ -246,8 +252,12 @@ function paint() {
       (game.misses[game.scene] === 1 ? " miss" : " misses") + " and " +
       game.hints[game.scene] + (game.hints[game.scene] === 1 ? " hint" : " hints") +
       " · score " + game.score;
-    $("nextBtn").textContent =
-      game.scene < SCENES.length - 1 ? "Next scene →" : "Play again from Scene 1";
+    // Name the next chapter on the button: clearing a scene
+    // advances the night's story, it does not just load a level.
+    $("nextBtn").textContent = game.scene < SCENES.length - 1
+      ? SCENES[game.scene + 1].chapter + ": " +
+        SCENES[game.scene + 1].name + " →"
+      : "Play again from Chapter One";
   }
 }
 

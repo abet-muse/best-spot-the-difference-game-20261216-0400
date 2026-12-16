@@ -6,12 +6,17 @@
 // what the found-list shows; the label is the full found message.
 // subtletyRank orders the hunt: 1 is the subtlest difference in its
 // scene (the hint lantern glows there first), 5 the most obvious.
+// chapter/tagline carry the one-night arc — nightfall platform,
+// warm glass, first light — so the three plates read as chapters
+// of one storybook, each with its own lighting colour in the UI.
 
 export const SCENES = [
   {
     id: "station",
     name: "Frostlight Station",
     short: "Frostlight Station",
+    chapter: "Chapter One",
+    tagline: "Nightfall on the platform",
     a: "assets/station-a.jpg",
     b: "assets/station-b.jpg",
     intro: "The night train is in, and something on the platform has changed.",
@@ -27,6 +32,8 @@ export const SCENES = [
     id: "glasshouse",
     name: "The Glasshouse",
     short: "The Glasshouse",
+    chapter: "Chapter Two",
+    tagline: "Warm glass, cold snow",
     a: "assets/glasshouse-a.jpg",
     b: "assets/glasshouse-b.jpg",
     intro: "Warm air, cold glass — and five quiet changes among the leaves.",
@@ -42,12 +49,14 @@ export const SCENES = [
     id: "bakery",
     name: "Bakery Lane",
     short: "Bakery Lane",
+    chapter: "Chapter Three",
+    tagline: "First light on the lane",
     a: "assets/bakery-a.jpg",
     b: "assets/bakery-b.jpg",
     intro: "Morning bread, fresh snow, and a lane that is not quite itself.",
     diffs: [
       { x: 0.415, y: 0.29, r: 0.11, subtletyRank: 5, label: "The awning stripes turned teal", chip: "Awning teal" },
-      { x: 0.41, y: 0.86, r: 0.07, subtletyRank: 2, label: "The brown dog turned white", chip: "Dog white" },
+      { x: 0.41, y: 0.85, r: 0.06, subtletyRank: 2, label: "The brown dog turned white", chip: "Dog white" },
       { x: 0.79, y: 0.8, r: 0.09, subtletyRank: 4, label: "The bicycle turned red", chip: "Bicycle red" },
       { x: 0.93, y: 0.28, r: 0.07, subtletyRank: 1, label: "The pine baubles turned blue", chip: "Baubles blue" },
       { x: 0.045, y: 0.72, r: 0.065, subtletyRank: 3, label: "The pumpkins turned white", chip: "Pumpkins white" },
