@@ -127,7 +127,7 @@ export function useHint(game) {
   game.streak = 0;
   game.hintIndex = target;
   game.hintUntil = now + 2600;
-  game.message = "Hint active — search inside the dashed ring.";
+  game.message = "Hint active — search inside the dashed rings.";
   return game.hintIndex;
 }
 

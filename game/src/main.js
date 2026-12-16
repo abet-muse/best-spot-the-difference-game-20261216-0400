@@ -41,7 +41,7 @@ function stageFromQuery() {
       game.streak = 0;
       game.hintIndex = target;
       game.hintUntil = Infinity;
-      game.message = "Hint active — search inside the dashed ring.";
+      game.message = "Hint active — search inside the dashed rings.";
     }
   }
   game.staged = true;
