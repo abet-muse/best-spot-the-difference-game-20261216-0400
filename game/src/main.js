@@ -84,7 +84,7 @@ function paint() {
     const img = plate.querySelector("img.art");
     const src = side === 0 ? scene.a : scene.b;
     if (!img.src.endsWith(src)) img.src = src;
-    plate.querySelectorAll(".ring,.hintGlow,.missX").forEach((n) => n.remove());
+    plate.querySelectorAll(".ring,.hintGlow,.missX,.floater").forEach((n) => n.remove());
     game.found[game.scene].forEach((i) => plate.appendChild(ringEl(scene.diffs[i])));
     if (game.hintIndex >= 0 && performance.now() < game.hintUntil) {
       const d = scene.diffs[game.hintIndex];
@@ -113,6 +113,34 @@ function paint() {
       x.style.left = game.lastMiss.x * 100 + "%";
       x.style.top = game.lastMiss.y * 100 + "%";
       plate.appendChild(x);
+    }
+    // Score floaters at the point of action. paint() rebuilds the
+    // plates twice a second, so a negative animation-delay keeps
+    // the floater at its true phase instead of restarting it.
+    // Spawn x/y clamp inside the plate; warm near-misses get no
+    // -5s floater (the amber ◎ + message already speak).
+    const clampPct = (v, lo, hi) => Math.max(lo, Math.min(hi, v)) * 100 + "%";
+    if (!game.staged && game.lastFind &&
+        performance.now() - game.lastFind.at < 850) {
+      const f = document.createElement("div");
+      f.className = "floater gain";
+      f.textContent = "+" + game.lastFind.points;
+      f.style.left = clampPct(game.lastFind.x, 0.08, 0.92);
+      f.style.top = clampPct(game.lastFind.y, 0.1, 0.97);
+      f.style.animationDelay =
+        -(performance.now() - game.lastFind.at) + "ms";
+      plate.appendChild(f);
+    }
+    if (!game.staged && game.lastMiss && !game.lastMiss.warm &&
+        performance.now() - game.lastMiss.at < 700) {
+      const f = document.createElement("div");
+      f.className = "floater loss";
+      f.textContent = "-5s";
+      f.style.left = clampPct(game.lastMiss.x, 0.08, 0.92);
+      f.style.top = clampPct(game.lastMiss.y, 0.1, 0.97);
+      f.style.animationDelay =
+        -(performance.now() - game.lastMiss.at) + "ms";
+      plate.appendChild(f);
     }
   });
 

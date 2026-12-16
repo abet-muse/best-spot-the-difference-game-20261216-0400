@@ -19,6 +19,7 @@ export function newGame() {
     hintIndex: -1,
     hintUntil: 0,
     lastMiss: null,
+    lastFind: null,
     warmCounts: SCENES.map((s) => s.diffs.map(() => 0)),
     lastClickAt: -Infinity,
     secondsSinceFind: 0,
@@ -64,7 +65,11 @@ export function clickPlate(game, x, y) {
     game.found[game.scene].add(best);
     game.secondsSinceFind = 0;
     game.streak += 1;
-    game.score += 100 + Math.min(50, game.streak * 10);
+    const points = 100 + Math.min(50, game.streak * 10);
+    game.score += points;
+    // Floater anchor: the difference centre, find points only
+    // (the clear time-bonus stays in the modal/HUD, not floated).
+    game.lastFind = { x: diffs[best].x, y: diffs[best].y, points, at: now };
     game.message = "Found: " + diffs[best].label + ".";
     game.hintIndex = -1;
     if (remaining(game) === 0) {
@@ -132,6 +137,7 @@ export function goScene(game, index) {
   game.cleared = remaining(game) === 0;
   game.hintIndex = -1;
   game.lastMiss = null;
+  game.lastFind = null;
   game.message = SCENES[game.scene].intro;
 }
 
@@ -143,6 +149,7 @@ export function restartScene(game) {
   game.secondsSinceFind = 0;
   game.stuckNudgeShown[game.scene] = false;
   game.lastMiss = null;
+  game.lastFind = null;
   game.secondsLeft = SCENE_SECONDS;
   game.cleared = false;
   game.streak = 0;
