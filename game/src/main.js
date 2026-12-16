@@ -9,6 +9,7 @@ import {
   selectSubtlestUnfoundDiff, allCleared, resetGame,
 } from "./state.js";
 import { chime } from "./sound.js";
+import { discoveryMarkup, spawnDiscovery } from "./juice.js";
 
 const game = newGame();
 // The clear modal can be dismissed to admire all five rings; the
@@ -48,6 +49,20 @@ function stageFromQuery() {
       game.hintUntil = Infinity;
       game.message = "Hint active — search inside the dashed rings.";
     }
+  }
+  // ?juice=1 freezes the discovery moment on the last staged
+  // find (gold burst + COMBO badge at the live streak), exactly
+  // as spawnDiscovery leaves it mid-flight in real play, so a
+  // still capture catches the game alive. juiceDx/juiceDy move
+  // the badge clear of unfound differences. Combo never exceeds
+  // the found count.
+  if (q.has("juice") && found.length && !game.cleared) {
+    game.stagedJuice = {
+      index: Number(found[found.length - 1]),
+      combo: Math.min(game.streak, found.length),
+      badgeDx: Number(q.get("juiceDx")) || 132,
+      badgeDy: Number(q.get("juiceDy")) || -104,
+    };
   }
   game.staged = true;
 }
@@ -136,15 +151,30 @@ function paint() {
   // centre and a half-clipped "0" under its edge reads as a
   // layering bug; 0 LEFT + the five chips carry the count.
   $("badge").classList.toggle("hidden", game.cleared);
-  $("leftBig").textContent = left + " LEFT";
+  $("leftBig").innerHTML = '<span class="foundN">' +
+    game.found[game.scene].size + ' FOUND</span> ' +
+    '<span class="proofSep">·</span> ' + left + " LEFT";
   $("message").textContent = game.message;
 
   plates.forEach((plate, side) => {
     const img = plate.querySelector("img.art");
     const src = side === 0 ? scene.a : scene.b;
     if (!img.src.endsWith(src)) img.src = src;
-    plate.querySelectorAll(".ring,.hintGlow,.missX,.floater").forEach((n) => n.remove());
+    plate.querySelectorAll(".ring,.hintGlow,.missX,.floater,.juiceStaged").forEach((n) => n.remove());
     game.found[game.scene].forEach((i) => {
+      // Staged discovery freeze: on the NOW plate the landing
+      // find wears the burst instead of its plain ring (the WAS
+      // plate keeps the ring), so each twin still shows exactly
+      // `found` markers and the count invariant holds.
+      if (side === 1 && game.stagedJuice && game.stagedJuice.index === i) {
+        const d = scene.diffs[i];
+        plate.insertAdjacentHTML("beforeend", discoveryMarkup({
+          x: d.x * 100, y: d.y * 100, combo: game.stagedJuice.combo,
+          staged: true, badgeDx: game.stagedJuice.badgeDx,
+          badgeDy: game.stagedJuice.badgeDy,
+        }));
+        return;
+      }
       const fresh = !game.staged && game.lastFind &&
         game.lastFind.scene === game.scene && game.lastFind.index === i
         ? performance.now() - game.lastFind.at : -1;
@@ -307,8 +337,19 @@ plates.forEach((plate) => {
     const x = (ev.clientX - r.left) / r.width;
     const y = (ev.clientY - r.top) / r.height;
     const result = clickPlate(game, x, y);
-    if (result === "found") chime(game.cleared ? "clear" : "found");
-    else if (result === "miss") chime("miss");
+    if (result === "found") {
+      chime(game.cleared ? "clear" : "found");
+      // Discovery juice on the clicked plate: burst at the find,
+      // COMBO badge at the live streak, flipped clear of edges.
+      if (game.lastFind) {
+        spawnDiscovery(plate, {
+          x: game.lastFind.x * 100, y: game.lastFind.y * 100,
+          combo: Math.min(game.streak, game.found[game.scene].size),
+          badgeDx: game.lastFind.x > 0.68 ? -150 : 132,
+          badgeDy: game.lastFind.y < 0.32 ? 104 : -104,
+        });
+      }
+    } else if (result === "miss") chime("miss");
     paint();
   });
 });
