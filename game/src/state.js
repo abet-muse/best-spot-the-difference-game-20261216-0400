@@ -13,6 +13,10 @@ export function newGame() {
     hints: SCENES.map(() => 0),
     secondsLeft: SCENE_SECONDS,
     score: 0,
+    // Net score each scene has contributed (finds + clear bonus
+    // - hint costs). Restarting a scene deducts its positive net,
+    // so find -> R -> find cannot farm score.
+    sceneScore: SCENES.map(() => 0),
     streak: 0,
     message: SCENES[0].intro,
     cleared: false,
@@ -71,6 +75,7 @@ export function clickPlate(game, x, y) {
     game.streak += 1;
     const points = 100 + Math.min(50, game.streak * 10);
     game.score += points;
+    game.sceneScore[game.scene] += points;
     // Floater anchor: the difference centre, find points only
     // (the clear time-bonus stays in the modal/HUD, not floated).
     game.lastFind = { x: diffs[best].x, y: diffs[best].y, points, at: now };
@@ -84,7 +89,9 @@ export function clickPlate(game, x, y) {
     }
     if (remaining(game) === 0) {
       game.cleared = true;
-      game.score += Math.max(0, game.secondsLeft) * 2;
+      const timeBonus = Math.max(0, game.secondsLeft) * 2;
+      game.score += timeBonus;
+      game.sceneScore[game.scene] += timeBonus;
       game.message = "Every difference found — scene cleared!";
     }
     return "found";
@@ -133,7 +140,9 @@ export function useHint(game) {
     return game.hintIndex;
   }
   game.hints[game.scene] += 1;
-  game.score = Math.max(0, game.score - 30);
+  const hintCost = Math.min(30, game.score);
+  game.score -= hintCost;
+  game.sceneScore[game.scene] -= hintCost;
   game.streak = 0;
   game.hintIndex = target;
   game.hintUntil = now + 2600;
@@ -153,6 +162,11 @@ export function goScene(game, index) {
 }
 
 export function restartScene(game) {
+  // Hand back this scene's positive net score before resetting it:
+  // restarting is a fresh attempt, not a score fountain. A negative
+  // net (hint bought, nothing found) is not refunded.
+  game.score = Math.max(0, game.score - Math.max(0, game.sceneScore[game.scene]));
+  game.sceneScore[game.scene] = 0;
   game.found[game.scene] = new Set();
   game.misses[game.scene] = 0;
   game.hints[game.scene] = 0;
