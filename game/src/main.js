@@ -51,8 +51,8 @@ function ringEl(d) {
   // Flip the tick badge inward on edge rings so the plate's
   // overflow:hidden never clips it (baubles/oranges right, moon/sky top).
   const tick = el.firstChild;
-  if (d.x * 624 + size / 2 > 624 - 18) { tick.style.right = "auto"; tick.style.left = "-6px"; }
-  if (d.y * 351 - size / 2 < 22) { tick.style.top = "auto"; tick.style.bottom = "-6px"; }
+  if (d.x * 624 + size / 2 > 624 - 18) { tick.style.right = "auto"; tick.style.left = "-7px"; }
+  if (d.y * 351 - size / 2 < 22) { tick.style.top = "auto"; tick.style.bottom = "-7px"; }
   return el;
 }
 
