@@ -136,10 +136,11 @@
   .chip.none { background: rgba(255,255,255,.06); border-color: rgba(217,185,106,.4); color: #cdbd94; }
   .slot { font-size: 15px; font-weight: 600; padding: 5px 13px; border-radius: 999px; white-space: nowrap;
           background: rgba(255,255,255,.03); border: 1.5px dashed rgba(210,224,240,.72); color: rgba(232,241,250,.82); font-family: sans-serif; }
-  #hintBtn { align-self: center; font-family: Georgia, serif; font-size: 15px; font-weight: 700; letter-spacing: 1px;
-             min-width: 88px; padding: 8px 18px; border-radius: 9px; border: 1.5px solid #d8ab5e; cursor: pointer;
+  #hintBtn { align-self: center; font-family: Georgia, serif; font-size: 14px; font-weight: 700; letter-spacing: 1px;
+             min-width: auto; padding: 8px 12px; border-radius: 9px; border: 1.5px solid #d8ab5e; cursor: pointer; flex-shrink: 0;
              background: linear-gradient(180deg, #b57a28, #96631f); color: #141b29;
              box-shadow: 0 4px 10px rgba(0,0,0,.4); white-space: nowrap; }
+  .hint-cost { font-size: 12px; font-weight: 400; letter-spacing: 0; opacity: .92; }
   #hintBtn:hover { filter: brightness(1.08); }
   #hintBtn.active { border-color: #ffe9a8;
              box-shadow: 0 0 0 2px rgba(255,233,168,.45), 0 0 16px rgba(255,214,120,.55), inset 0 0 10px rgba(255,233,168,.5); }
@@ -226,7 +227,7 @@
       <div id="message" aria-live="polite"></div>
       <div id="chips"></div>
     </div>
-    <button id="hintBtn" title="Hint (shortcut: H)" aria-label="Hint (shortcut H)">HINT</button>
+    <button id="hintBtn" title="Hint: -30 points and resets streak (shortcut H)" aria-label="Hint, minus 30 points, resets streak (shortcut H)">HINT <span class="hint-cost">· -30 pts</span></button>
   </div>
   <div id="cards"></div>
   <div id="clear"><div class="box">
