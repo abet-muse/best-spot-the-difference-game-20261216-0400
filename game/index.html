@@ -27,6 +27,17 @@
           padding: 3px 9px; border-radius: 999px; background: rgba(11,18,28,.72);
           border: 1px solid rgba(243,226,179,.16); color: rgba(250,241,214,.95); }
   .hud b { color: #ffd98a; }
+  /* Streak pill: the consecutive-find bonus (100 + min(50,
+     streak*10) points) was an invisible ghost system; show it
+     only at streak >= 2 so the header stays quiet otherwise. */
+  #streak { display: none; align-items: center; gap: 4px; height: 26px;
+            padding: 0 10px; border-radius: 999px; white-space: nowrap;
+            background: rgba(56,39,10,.92); border: 1.5px solid #e0b84b;
+            color: #ffe9a8; font-family: sans-serif; font-size: 14px;
+            font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  #streak.show { display: inline-flex; }
+  #streak.pop { animation: streakPop .3s ease-out; }
+  @keyframes streakPop { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
   .metric-glyph { display: inline-block; color: #d4af5a; opacity: 0.88;
                   filter: sepia(0.55) saturate(1.25) brightness(0.92);
                   line-height: 1; vertical-align: -0.1em; }
@@ -158,6 +169,7 @@
     .hintGlow { animation: none; opacity: 1; box-shadow: 0 0 34px 12px rgba(255,214,120,.55); }
     .card img { transition: none; }
     .floater.gain, .floater.loss { animation: floatFade .6s ease-out forwards; }
+    #streak.pop { animation: none; }
   }
   @keyframes floatFade {
     from { transform: translate(-50%, -170%); opacity: 1; }
@@ -173,6 +185,7 @@
     <div id="goal">5 DIFFERENCES</div>
     <div class="hud-metrics">
       <div class="hud"><span class="metric-glyph">⏱</span> <b id="clock">2:30</b></div>
+      <div id="streak" title="Consecutive finds without a miss earn bonus points"></div>
       <div class="hud"><span class="metric-glyph">★</span> <b id="score">0</b></div>
     </div>
   </header>
