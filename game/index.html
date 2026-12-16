@@ -72,6 +72,9 @@
              background: linear-gradient(180deg, #c2832b, #a96f24); color: #141b29;
              box-shadow: 0 4px 10px rgba(0,0,0,.4); white-space: nowrap; }
   #hintBtn:hover { filter: brightness(1.08); }
+  #hintBtn:disabled { opacity: .52; filter: grayscale(.45) contrast(.9);
+             background: rgba(20,32,54,.55); border-color: rgba(212,175,95,.24);
+             color: rgba(226,232,240,.58); pointer-events: none; cursor: default; }
   #cards { display: flex; gap: 10px; margin-top: 10px; }
   .card { position: relative; flex: 1; height: 196px; border-radius: 14px; overflow: hidden; cursor: pointer;
           border: 2px solid rgba(201,162,77,.45); box-shadow: 0 8px 22px rgba(0,0,0,.5); background: #16223f; }
