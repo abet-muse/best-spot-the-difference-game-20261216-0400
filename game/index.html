@@ -75,16 +75,16 @@
   .card { position: relative; flex: 1; height: 196px; border-radius: 14px; overflow: hidden; cursor: pointer;
           border: 2px solid rgba(201,162,77,.45); box-shadow: 0 8px 22px rgba(0,0,0,.5); background: #16223f; }
   .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .card.active { border-color: #ffd166; box-shadow: 0 0 0 2px rgba(255,209,102,.5), 0 10px 26px rgba(0,0,0,.55); }
+  .card.active { border-color: #ffd166; box-shadow: 0 0 0 1px rgba(255,209,102,.55), 0 0 8px rgba(255,209,102,.28), 0 10px 26px rgba(0,0,0,.55); }
   .card .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 14px 9px;
                background: linear-gradient(180deg, transparent, rgba(9,14,24,.62) 55%, rgba(9,14,24,.92));
                font-size: 17px; font-weight: 700; color: #f7ecd2; text-shadow: 0 1px 2px rgba(0,0,0,.75);
                display: flex; justify-content: space-between; align-items: end; }
   .card .cap small { font-size: 14px; font-weight: 700; color: #f3d285; font-family: sans-serif;
                      font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .card .here { position: absolute; top: 9px; right: 9px; padding: 3px 12px; border-radius: 999px;
-                background: rgba(10,16,34,.82); border: 1px solid #ffd166; color: #ffd98a;
-                font-size: 12px; letter-spacing: 2px; font-family: sans-serif; }
+  .card .here { position: absolute; top: 9px; right: 9px; padding: 5px 10px; border-radius: 999px;
+                background: rgba(56,39,10,.92); border: 1.5px solid #ffd166; color: #fff0c2;
+                font-size: 13px; font-weight: 700; letter-spacing: 1.5px; font-family: sans-serif; }
   #clear { position: absolute; inset: 0; z-index: 9; display: none; align-items: flex-start; justify-content: center;
            padding-top: 118px; background: rgba(7,11,26,.45); }
   #clear.show { display: flex; }
