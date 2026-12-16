@@ -58,7 +58,7 @@ function ringEl(d) {
 
 function paint() {
   const scene = SCENES[game.scene];
-  $("sceneName").textContent = scene.name;
+  $("sceneName").textContent = "Scene " + (game.scene + 1) + " · " + scene.name;
   const mins = Math.floor(game.secondsLeft / 60);
   const secs = Math.floor(game.secondsLeft % 60);
   $("clock").textContent = mins + ":" + String(secs).padStart(2, "0");
