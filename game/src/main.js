@@ -130,9 +130,21 @@ function paint() {
     ? chips.concat(slots).join("")
     : '<span class="chip none">Nothing found yet — click a difference in either picture</span>';
 
+  // Cards are rebuilt on every paint (the clock ticks twice a
+  // second), so remember a keyboard-focused card and restore
+  // focus to its replacement; otherwise Tab focus would vanish
+  // within 500ms. Only :focus-visible focus is restored, so a
+  // mouse click never gains a gold ring.
+  const focusedCard = document.activeElement?.classList?.contains("card") &&
+    document.activeElement.matches(":focus-visible")
+    ? document.activeElement.dataset.scene : null;
   $("cards").innerHTML = SCENES.map((s, i) => {
     const done = game.found[i].size;
-    return '<div class="card' + (i === game.scene ? " active" : "") + '" data-scene="' + i + '">' +
+    const label = "Scene " + (i + 1) + " · " + s.name + " (" + done + "/" +
+      s.diffs.length + " found)" + (i === game.scene ? ", current scene" : "");
+    return '<div class="card' + (i === game.scene ? " active" : "") + '" data-scene="' + i +
+      '" tabindex="0" role="button" aria-pressed="' + (i === game.scene) +
+      '" aria-label="' + label + '">' +
       '<img src="' + s.a + '" alt="' + s.name + '">' +
       (i === game.scene ? '<div class="here">● YOU ARE HERE</div>' : "") +
       '<div class="cap"><span>Scene ' + (i + 1) + " · " + s.short + "</span>" +
@@ -140,7 +152,17 @@ function paint() {
   }).join("");
   document.querySelectorAll(".card").forEach((card) => {
     card.addEventListener("click", () => { goScene(game, Number(card.dataset.scene)); paint(); });
+    card.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      ev.preventDefault(); // Space must not scroll the page.
+      goScene(game, Number(card.dataset.scene));
+      paint();
+    });
   });
+  if (focusedCard !== null) {
+    document.querySelector('.card[data-scene="' + focusedCard + '"]')
+      ?.focus({ preventScroll: true });
+  }
 
   $("clear").classList.toggle("show", game.cleared);
   $("hintBtn").disabled = game.cleared;
