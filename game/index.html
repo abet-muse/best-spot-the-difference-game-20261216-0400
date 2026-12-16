@@ -100,8 +100,9 @@
   .card .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 14px 9px;
                background: linear-gradient(180deg, transparent, rgba(9,14,24,.62) 55%, rgba(9,14,24,.92));
                font-size: 17px; font-weight: 700; color: #f7ecd2; text-shadow: 0 1px 2px rgba(0,0,0,.75);
-               display: flex; justify-content: space-between; align-items: baseline; }
-  .card .cap small { font-size: 14px; font-weight: 700; color: #f3d285; font-family: sans-serif;
+               display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card .cap span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .cap small { flex-shrink: 0; font-size: 14px; font-weight: 700; color: #f3d285; font-family: sans-serif;
                      font-variant-numeric: tabular-nums; white-space: nowrap;
                      padding: 2px 8px; border-radius: 999px; line-height: 1.2;
                      background: rgba(9,14,24,.72); }
