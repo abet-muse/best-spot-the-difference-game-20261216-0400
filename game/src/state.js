@@ -61,16 +61,40 @@ export function clickPlate(game, x, y) {
   return "miss";
 }
 
-// The hint lantern glows near one unfound difference; it never finds it.
+// The subtlest difference still unfound: lowest subtletyRank wins,
+// list order breaks ties, a missing rank counts as most obvious.
+export function selectSubtlestUnfoundDiff(game) {
+  const diffs = SCENES[game.scene].diffs;
+  let best = -1;
+  let bestRank = Infinity;
+  diffs.forEach((d, i) => {
+    if (game.found[game.scene].has(i)) return;
+    const rank = d.subtletyRank ?? Number.MAX_SAFE_INTEGER;
+    if (rank < bestRank) {
+      best = i;
+      bestRank = rank;
+    }
+  });
+  return best;
+}
+
+// The hint lantern glows near the subtlest unfound difference — the
+// one the player is least likely to spot unaided — and never finds
+// it. It stays on that target across presses until it is found;
+// pressing again while the glow is lit only extends it, free.
 export function useHint(game) {
   if (game.cleared) return -1;
-  const diffs = SCENES[game.scene].diffs;
-  const open = diffs.map((_, i) => i).filter((i) => !game.found[game.scene].has(i));
-  if (!open.length) return -1;
+  const target = selectSubtlestUnfoundDiff(game);
+  if (target < 0) return -1;
+  const now = performance.now();
+  if (game.hintIndex === target && now < game.hintUntil) {
+    game.hintUntil = now + 2600;
+    return game.hintIndex;
+  }
   game.hints[game.scene] += 1;
   game.score = Math.max(0, game.score - 30);
-  game.hintIndex = open[0];
-  game.hintUntil = performance.now() + 2600;
+  game.hintIndex = target;
+  game.hintUntil = now + 2600;
   game.message = "The hint lantern flickers… follow its glow.";
   return game.hintIndex;
 }
