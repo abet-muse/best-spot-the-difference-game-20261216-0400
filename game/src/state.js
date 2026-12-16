@@ -21,6 +21,8 @@ export function newGame() {
     lastMiss: null,
     warmCounts: SCENES.map((s) => s.diffs.map(() => 0)),
     lastClickAt: -Infinity,
+    secondsSinceFind: 0,
+    stuckNudgeShown: SCENES.map(() => false),
   };
 }
 
@@ -60,6 +62,7 @@ export function clickPlate(game, x, y) {
   });
   if (best >= 0) {
     game.found[game.scene].add(best);
+    game.secondsSinceFind = 0;
     game.streak += 1;
     game.score += 100 + Math.min(50, game.streak * 10);
     game.message = "Found: " + diffs[best].label + ".";
@@ -125,6 +128,7 @@ export function useHint(game) {
 export function goScene(game, index) {
   game.scene = Math.max(0, Math.min(SCENES.length - 1, index));
   game.secondsLeft = SCENE_SECONDS;
+  game.secondsSinceFind = 0;
   game.cleared = remaining(game) === 0;
   game.hintIndex = -1;
   game.lastMiss = null;
@@ -136,6 +140,8 @@ export function restartScene(game) {
   game.misses[game.scene] = 0;
   game.hints[game.scene] = 0;
   game.warmCounts[game.scene] = SCENES[game.scene].diffs.map(() => 0);
+  game.secondsSinceFind = 0;
+  game.stuckNudgeShown[game.scene] = false;
   game.lastMiss = null;
   game.secondsLeft = SCENE_SECONDS;
   game.cleared = false;
@@ -147,4 +153,20 @@ export function restartScene(game) {
 export function tick(game, dtSeconds) {
   if (game.cleared) return;
   game.secondsLeft = Math.max(0, game.secondsLeft - dtSeconds);
+  game.secondsSinceFind += dtSeconds;
+  // One stuck nudge per scene: after 3 misses or 45s without a find,
+  // point at the Hint button (no location leak, no plate noise). It
+  // yields to immediate click feedback — a fresh miss message keeps
+  // the slot for 2.5s first — then persists until the next find,
+  // miss or hint replaces it. Staged screenshot states never tick,
+  // so captures stay clean.
+  const stuck =
+    game.misses[game.scene] >= 3 || game.secondsSinceFind >= 45;
+  const missFresh =
+    game.lastMiss && performance.now() - game.lastMiss.at < 2500;
+  if (stuck && !missFresh && !game.stuckNudgeShown[game.scene]) {
+    game.stuckNudgeShown[game.scene] = true;
+    game.message =
+      "Stuck on the remaining differences? Try Hint to highlight a subtle spot.";
+  }
 }
