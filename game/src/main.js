@@ -87,8 +87,12 @@ function paint() {
 
   const chips = [...game.found[game.scene]].sort((a, b) => a - b)
     .map((i) => '<span class="chip">✓ ' + scene.diffs[i].chip + "</span>");
+  const slots = chips.length
+    ? Array.from({ length: scene.diffs.length - chips.length },
+        () => '<span class="slot">? still hidden</span>')
+    : [];
   $("chips").innerHTML = chips.length
-    ? chips.join("")
+    ? chips.concat(slots).join("")
     : '<span class="chip none">Nothing found yet — click a difference in either picture</span>';
 
   $("cards").innerHTML = SCENES.map((s, i) => {
