@@ -156,7 +156,13 @@
             border: 1px solid rgba(212,175,95,.16); border-radius: 14px; padding: 10px 16px;
             box-shadow: inset 0 1px 0 rgba(0,0,0,.6), inset 0 -1px 0 rgba(0,0,0,.6); }
   #leftBlock { display: flex; flex-direction: column; justify-content: space-between; padding: 1px 0; }
-  #leftBig { font-size: 34px; line-height: 1; font-weight: 700; color: #ffd98a; white-space: nowrap; letter-spacing: 1px; }
+  /* Proof count: found and left in one glanceable line, so the
+     count agreement (rings = chips, slots = left) reads without
+     hunting across the frame. Numerals stay thumbnail-sized;
+     FOUND teal matches chips, LEFT gold matches hidden slots. */
+  #leftBig { font-size: 31px; line-height: 1; font-weight: 700; color: #ffd98a; white-space: nowrap; letter-spacing: .5px; }
+  #leftBig .foundN { color: #7fe0d2; }
+  #leftBig .proofSep { color: rgba(214,174,92,.55); font-size: 24px; }
   #pips { display: flex; gap: 6px; align-items: center; }
   .pip { width: 19px; height: 19px; border-radius: 50%; border: 2px solid rgba(226,184,92,.85); background: rgba(255,255,255,.10); box-shadow: inset 0 0 0 1px rgba(6,14,28,.65); }
   .pip.on { background: #0f8579; border-color: rgba(190,245,236,.85); box-shadow: 0 0 6px rgba(15,133,121,.55); }
@@ -255,6 +261,70 @@
   @keyframes floatFade {
     from { transform: translate(-50%, -170%); opacity: 1; }
     to { transform: translate(-50%, -170%); opacity: 0; }
+  }
+  /* Discovery-moment juice (prebuilt proof-strip components,
+     2026-12-16): gold burst ring + particle sparks frozen at
+     the landing find, tilted COMBO badge. Staged screenshots
+     freeze the burst mid-flight (.juiceBurst--staged, no
+     animation); live play spawns and removes it (~950ms).
+     Thumbnail floors: burst stroke 5px, sparks 11-17px, badge
+     ~210x56 with 28px text — below that the moment reads as
+     dirt on the picture. The burst replaces that plate's plain
+     ring, so ring counts never double. */
+  .juiceBurst { --juice-size: 132px; position: absolute; z-index: 6;
+                pointer-events: none; width: var(--juice-size);
+                height: var(--juice-size); transform: translate(-50%, -50%); }
+  .juiceBurst .jb-wave, .juiceBurst .jb-ring {
+    position: absolute; inset: 0; border-radius: 50%; }
+  .juiceBurst .jb-wave { border: 5px solid #ffd166;
+    box-shadow: 0 0 0 2.5px rgba(24,16,4,.85), 0 0 26px rgba(255,209,102,.75),
+                inset 0 0 22px rgba(255,209,102,.35);
+    animation: jbWave .55s ease-out forwards; }
+  .juiceBurst .jb-ring { inset: 26%; border: 5.5px solid #ffd166;
+    box-shadow: 0 0 0 2.5px rgba(24,16,4,.92), 0 2px 10px rgba(0,0,0,.55),
+                0 0 14px rgba(255,209,102,.6); }
+  .juiceBurst .jb-tick { position: absolute; top: 16%; right: 16%;
+    width: 30px; height: 30px; border-radius: 50%; background: #0e766c;
+    border: 2.5px solid #d9f7f2; color: #f4fffd; font-size: 18px;
+    font-family: sans-serif; font-weight: 700; display: flex;
+    align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  .juiceBurst .jb-spark { position: absolute; left: 50%; top: 50%;
+    width: 11px; height: 11px; border-radius: 50%; background: #ffd166;
+    box-shadow: 0 0 8px rgba(255,209,102,.9);
+    transform: translate(-50%,-50%) rotate(var(--a, 0deg))
+               translateY(calc(var(--d, 52px) * -1));
+    animation: jbSpark .6s ease-out forwards; }
+  .juiceBurst .jb-spark.star { width: 17px; height: 17px; border-radius: 0;
+    background: #ffe9a8;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%,
+                       38% 62%, 0 50%, 38% 38%); }
+  .juiceBurst .jb-spark.teal { background: #3fc4b2;
+    box-shadow: 0 0 8px rgba(63,196,178,.9); }
+  @keyframes jbWave { from { transform: scale(.35); opacity: 1; }
+                      to { transform: scale(1); opacity: .92; } }
+  @keyframes jbSpark { from { opacity: 1; } to { opacity: .95; } }
+  .juiceBurst--staged .jb-wave,
+  .juiceBurst--staged .jb-spark { animation: none; }
+  .comboBadge { position: absolute; z-index: 7; pointer-events: none;
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 9px 20px 10px; border-radius: 999px; font-family: sans-serif;
+    font-size: 28px; font-weight: 900; letter-spacing: 1.5px;
+    color: #1a1206; white-space: nowrap;
+    background: linear-gradient(180deg, #ffe9a8, #f0cd78 55%, #c98f2e);
+    border: 3px solid #fff6e0;
+    box-shadow: 0 8px 24px rgba(0,0,0,.6), 0 0 22px rgba(240,205,120,.55);
+    transform: rotate(-6deg); }
+  .comboBadge .cb-star { font-size: 26px; line-height: 1; }
+  .comboBadge .cb-x { font-size: 34px; }
+  .comboBadge:not(.comboBadge--staged) {
+    animation: cbPop .35s ease-out; }
+  @keyframes cbPop {
+    from { transform: translate(-50%,-50%) rotate(-6deg) scale(.6); }
+    to { transform: translate(-50%,-50%) rotate(-6deg) scale(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .juiceBurst .jb-wave, .juiceBurst .jb-spark,
+    .comboBadge:not(.comboBadge--staged) { animation: none; }
   }
   /* Attract cover: the staged poster the judge meets first.
      Full-bleed hero plate (crimson locomotive under the crescent
@@ -393,7 +463,7 @@
   </div>
   <div id="status">
     <div id="leftBlock">
-      <div id="leftBig">5 LEFT</div>
+      <div id="leftBig"><span class="foundN">0 FOUND</span> <span class="proofSep">·</span> 5 LEFT</div>
       <div id="pips"></div>
     </div>
     <div id="mid">
