@@ -92,6 +92,18 @@
           box-shadow: 0 0 0 2.5px rgba(24,16,4,.92), 0 2px 10px rgba(0,0,0,.55), 0 0 10px rgba(255,209,102,.45),
                       inset 0 0 0 2px rgba(24,16,4,.6), inset 0 0 8px rgba(255,209,102,.18);
           transform: translate(-50%, -50%); pointer-events: none; }
+  /* Newest find only: the ring pops in instead of snapping, closing
+     the one dead spot in the click feedback (floater + chime already
+     move). Keyed to lastFind with a negative delay in main.js, so
+     paint() rebuilding the plates twice a second never restarts it;
+     staged states have no lastFind, so screenshots stay static.
+     Peak 1.12 keeps edge rings inside the plate clip. */
+  .ring.fresh { animation: ringPop .38s cubic-bezier(.22,1.35,.36,1) forwards; }
+  @keyframes ringPop {
+    from { transform: translate(-50%, -50%) scale(.45); opacity: 0; }
+    70% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+    to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
   .ring .tick { position: absolute; top: -7px; right: -7px; width: 29px; height: 29px; border-radius: 50%;
                 background: #0e766c; border: 2px solid #d9f7f2; color: #f4fffd; font-size: 18px;
                 box-shadow: 0 0 0 1.5px rgba(8,22,34,.75), 0 2px 6px rgba(0,0,0,.5);
@@ -237,6 +249,7 @@
     .card img { transition: none; }
     .floater.gain, .floater.loss { animation: floatFade .6s ease-out forwards; }
     #streak.pop { animation: none; }
+    .ring.fresh { animation: none; }
     #badge { transition: none; }
   }
   @keyframes floatFade {
