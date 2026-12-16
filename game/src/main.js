@@ -35,7 +35,14 @@ function stageFromQuery() {
 function ringEl(d) {
   const el = document.createElement("div");
   el.className = "ring";
-  const size = Math.max(52, Math.min(150, d.r * 2 * 624));
+  // Cap the ring so its arc stays 4px inside every plate edge
+  // (sky/pumpkins arcs clipped 6px, baubles sat flush); the cap
+  // overrides the 52px floor on tight edge coordinates.
+  const size = Math.min(
+    Math.max(52, Math.min(150, d.r * 2 * 624)),
+    2 * (Math.min(d.x, 1 - d.x) * 624 - 4),
+    2 * (Math.min(d.y, 1 - d.y) * 351 - 4),
+  );
   el.style.width = size + "px";
   el.style.height = size + "px";
   el.style.left = d.x * 100 + "%";
