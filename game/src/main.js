@@ -35,24 +35,36 @@ function stageFromQuery() {
 function ringEl(d) {
   const el = document.createElement("div");
   el.className = "ring";
-  // Cap the ring so its arc stays 4px inside every plate edge
-  // (sky/pumpkins arcs clipped 6px, baubles sat flush); the cap
-  // overrides the 52px floor on tight edge coordinates.
-  const size = Math.min(
-    Math.max(52, Math.min(150, d.r * 2 * 624)),
-    2 * (Math.min(d.x, 1 - d.x) * 624 - 4),
-    2 * (Math.min(d.y, 1 - d.y) * 351 - 4),
-  );
+  // Edge-ring parity: keep a 68px minimum diameter (the old edge
+  // cap shrank pumpkins to 48px beside 90-150px rings, reading as
+  // a rendering bug at thumbnail size) and shift the rendered
+  // centre inward so the arc stays 4px inside every plate edge,
+  // like the hint glow. The click hit-circle stays on (d.x, d.y);
+  // only the drawn ring moves, and never by more than 0.45 of its
+  // radius, so the object stays comfortably inside its ring.
+  const x0 = d.x * 624;
+  const y0 = d.y * 351;
+  let size = Math.max(68, Math.min(150, d.r * 2 * 624));
+  const clampC = (v, hi) => Math.max(size / 2 + 4, Math.min(hi - size / 2 - 4, v));
+  let cx = clampC(x0, 624);
+  let cy = clampC(y0, 351);
+  if (Math.abs(cx - x0) > 0.225 * size || Math.abs(cy - y0) > 0.225 * size) {
+    // Shrink until the shift is exactly 0.45 of the radius.
+    const edge = Math.min(x0, 624 - x0, y0, 351 - y0);
+    size = Math.max(40, (edge - 4) / 0.275);
+    cx = clampC(x0, 624);
+    cy = clampC(y0, 351);
+  }
   el.style.width = size + "px";
   el.style.height = size + "px";
-  el.style.left = d.x * 100 + "%";
-  el.style.top = d.y * 100 + "%";
+  el.style.left = (cx / 624) * 100 + "%";
+  el.style.top = (cy / 351) * 100 + "%";
   el.innerHTML = '<div class="tick">✓</div>';
   // Flip the tick badge inward on edge rings so the plate's
   // overflow:hidden never clips it (baubles/oranges right, moon/sky top).
   const tick = el.firstChild;
-  if (d.x * 624 + size / 2 > 624 - 18) { tick.style.right = "auto"; tick.style.left = "-7px"; }
-  if (d.y * 351 - size / 2 < 22) { tick.style.top = "auto"; tick.style.bottom = "-7px"; }
+  if (cx + size / 2 > 624 - 18) { tick.style.right = "auto"; tick.style.left = "-7px"; }
+  if (cy - size / 2 < 22) { tick.style.top = "auto"; tick.style.bottom = "-7px"; }
   return el;
 }
 
