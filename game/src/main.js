@@ -113,7 +113,7 @@ function paint() {
       '<img src="' + s.a + '" alt="' + s.name + '">' +
       (i === game.scene ? '<div class="here">● YOU ARE HERE</div>' : "") +
       '<div class="cap"><span>Scene ' + (i + 1) + " · " + s.short + "</span>" +
-      '<small class="' + (done === 0 ? "zero" : "") + '">' + done + " / " + s.diffs.length + " found</small></div></div>";
+      '<small class="' + (done === 0 ? "zero" : "") + '">' + done + " / " + s.diffs.length + "</small></div></div>";
   }).join("");
   document.querySelectorAll(".card").forEach((card) => {
     card.addEventListener("click", () => { goScene(game, Number(card.dataset.scene)); paint(); });
