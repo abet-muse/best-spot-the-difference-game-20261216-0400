@@ -52,6 +52,19 @@ export function remaining(game) {
   return SCENES[game.scene].diffs.length - game.found[game.scene].size;
 }
 
+// The finale fires only when every chapter is cleared — clearing
+// Chapter Three alone (a card jump) still shows its scene modal.
+export function allCleared(game) {
+  return SCENES.every((s, i) => game.found[i].size === s.diffs.length);
+}
+
+// Play again after the finale is a fresh hunt, not a jump back to
+// a cleared Chapter One modal: every accumulator resets in place
+// (the caller holds the only reference to `game`).
+export function resetGame(game) {
+  Object.assign(game, newGame());
+}
+
 // A click at plate-fraction (x, y). Returns "found" | "miss" | "done".
 // A near-miss within 1.65 radii of an unfound difference still costs
 // five seconds, but says so — tiny baked differences (signal lantern,
@@ -106,10 +119,14 @@ export function clickPlate(game, x, y) {
     }
     if (remaining(game) === 0) {
       game.cleared = true;
-      const timeBonus = Math.max(0, game.secondsLeft) * 2;
+      // Whole seconds only, matching the clock face: a fractional
+      // bonus leaked into the HUD/modal score (942.8278...).
+      const timeBonus = Math.floor(Math.max(0, game.secondsLeft)) * 2;
       game.score += timeBonus;
       game.sceneScore[game.scene] += timeBonus;
-      game.message = "Every difference found — scene cleared!";
+      game.message = allCleared(game)
+        ? "Every difference found — all three chapters cleared!"
+        : "Every difference found — scene cleared!";
     }
     return "found";
   }

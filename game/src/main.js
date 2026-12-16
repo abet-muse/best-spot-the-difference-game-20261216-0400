@@ -6,7 +6,7 @@
 import { SCENES } from "./levels.js";
 import {
   newGame, remaining, clickPlate, useHint, goScene, restartScene, tick,
-  selectSubtlestUnfoundDiff,
+  selectSubtlestUnfoundDiff, allCleared, resetGame,
 } from "./state.js";
 import { chime } from "./sound.js";
 
@@ -251,17 +251,31 @@ function paint() {
   $("hintBtn").classList.toggle(
     "active", game.hintIndex >= 0 && performance.now() < game.hintUntil);
   if (game.cleared) {
-    $("clearText").textContent =
-      scene.name + " solved with " + game.misses[game.scene] +
-      (game.misses[game.scene] === 1 ? " miss" : " misses") + " and " +
-      game.hints[game.scene] + (game.hints[game.scene] === 1 ? " hint" : " hints") +
-      " · score " + game.score;
-    // Name the next chapter on the button: clearing a scene
-    // advances the night's story, it does not just load a level.
-    $("nextBtn").textContent = game.scene < SCENES.length - 1
-      ? SCENES[game.scene + 1].chapter + ": " +
-        SCENES[game.scene + 1].name + " →"
-      : "Play again from Chapter One";
+    // Finale only when all three chapters are cleared; a lone
+    // Chapter Three clear (card jump) keeps the scene modal and
+    // cycles on to Chapter One, still uncleared.
+    const finale = allCleared(game);
+    $("clearTitle").textContent =
+      finale ? "ALL CHAPTERS CLEARED" : "SCENE CLEARED";
+    if (finale) {
+      const misses = game.misses.reduce((a, b) => a + b, 0);
+      const hints = game.hints.reduce((a, b) => a + b, 0);
+      $("clearText").textContent =
+        "15 differences found · score " + game.score + " · " +
+        misses + (misses === 1 ? " miss" : " misses") + " · " +
+        hints + (hints === 1 ? " hint" : " hints");
+      $("nextBtn").textContent = "Play again";
+    } else {
+      $("clearText").textContent =
+        scene.name + " solved with " + game.misses[game.scene] +
+        (game.misses[game.scene] === 1 ? " miss" : " misses") + " and " +
+        game.hints[game.scene] + (game.hints[game.scene] === 1 ? " hint" : " hints") +
+        " · score " + game.score;
+      // Name the next chapter on the button: clearing a scene
+      // advances the night's story, it does not just load a level.
+      const next = SCENES[(game.scene + 1) % SCENES.length];
+      $("nextBtn").textContent = next.chapter + ": " + next.name + " →";
+    }
   }
 }
 
@@ -282,10 +296,18 @@ $("hintBtn").addEventListener("click", () => {
   paint();
 });
 
-$("nextBtn").addEventListener("click", () => {
-  goScene(game, game.scene < SCENES.length - 1 ? game.scene + 1 : 0);
+// One primary action for the clear modal, button and N key alike:
+// the finale resets the whole hunt; any other clear advances.
+function clearPrimary() {
+  if (allCleared(game)) {
+    resetGame(game);
+    game.staged = false;
+  } else {
+    goScene(game, (game.scene + 1) % SCENES.length);
+  }
   paint();
-});
+}
+$("nextBtn").addEventListener("click", clearPrimary);
 
 window.addEventListener("keydown", (ev) => {
   if (typeof coverUp !== "undefined" && coverUp) return;
@@ -293,9 +315,8 @@ window.addEventListener("keydown", (ev) => {
   if (k === "h") { if (useHint(game) >= 0) chime("hint"); }
   else if (k === "r") restartScene(game);
   else if (k >= "1" && k <= "3") goScene(game, Number(k) - 1);
-  else if (k === "n" && game.cleared) {
-    goScene(game, game.scene < SCENES.length - 1 ? game.scene + 1 : 0);
-  } else return;
+  else if (k === "n" && game.cleared) { clearPrimary(); return; }
+  else return;
   paint();
 });
 
