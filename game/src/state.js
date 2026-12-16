@@ -23,6 +23,18 @@ export function newGame() {
     // so find -> R -> find cannot farm score.
     sceneScore: SCENES.map(() => 0),
     streak: 0,
+    // Each scene's clock and paid hint survive a visit to another
+    // chapter: switching away and back must not refill the clock
+    // (inflating the clear time-bonus) or eat a hint already paid
+    // for. goScene saves the live fields here on exit and restores
+    // the target scene's on entry; restartScene resets its slot.
+    sceneAttempt: SCENES.map(() => ({
+      secondsLeft: SCENE_SECONDS,
+      timeoutNotified: false,
+      hintIndex: -1,
+      hintUntil: 0,
+      secondsSinceFind: 0,
+    })),
     message: SCENES[0].intro,
     cleared: false,
     hintIndex: -1,
@@ -161,16 +173,39 @@ export function useHint(game) {
   return game.hintIndex;
 }
 
+function saveSceneAttempt(game) {
+  game.sceneAttempt[game.scene] = {
+    secondsLeft: game.secondsLeft,
+    timeoutNotified: game.timeoutNotified,
+    hintIndex: game.hintIndex,
+    hintUntil: game.hintUntil,
+    secondsSinceFind: game.secondsSinceFind,
+  };
+}
+
 export function goScene(game, index) {
+  saveSceneAttempt(game);
   game.scene = Math.max(0, Math.min(SCENES.length - 1, index));
-  game.secondsLeft = SCENE_SECONDS;
-  game.timeoutNotified = false;
-  game.secondsSinceFind = 0;
+  const saved = game.sceneAttempt[game.scene];
+  game.secondsLeft = saved.secondsLeft;
+  game.timeoutNotified = saved.timeoutNotified;
+  game.secondsSinceFind = saved.secondsSinceFind;
+  game.hintIndex = saved.hintIndex;
+  game.hintUntil = saved.hintUntil;
   game.cleared = remaining(game) === 0;
-  game.hintIndex = -1;
+  // A hint that expired while the player was in another chapter
+  // is spent on return, before any status line can claim it live;
+  // a still-lit hint keeps its rings and says so. A cleared scene
+  // keeps its final clock and never re-announces the timeout.
+  if (game.cleared || performance.now() >= game.hintUntil) {
+    game.hintIndex = -1;
+    game.hintUntil = 0;
+  }
   game.lastMiss = null;
   game.lastFind = null;
-  game.message = SCENES[game.scene].intro;
+  game.message = game.hintIndex >= 0
+    ? "Hint active — search inside the dashed rings."
+    : SCENES[game.scene].intro;
 }
 
 export function restartScene(game) {
@@ -192,7 +227,11 @@ export function restartScene(game) {
   game.cleared = false;
   game.streak = 0;
   game.hintIndex = -1;
+  game.hintUntil = 0;
   game.message = SCENES[game.scene].intro;
+  // The saved slot resets with the live fields, so a stale clock
+  // or hint cannot leak back in on the next visit.
+  saveSceneAttempt(game);
 }
 
 export function tick(game, dtSeconds) {
