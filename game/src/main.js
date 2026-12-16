@@ -82,7 +82,7 @@ function paint() {
   });
 
   $("pips").innerHTML = scene.diffs
-    .map((_, i) => '<div class="pip' + (game.found[game.scene].has(i) ? " on" : "") + '"></div>')
+    .map((_, i) => '<div class="pip' + (i < game.found[game.scene].size ? " on" : "") + '"></div>')
     .join("");
 
   const chips = [...game.found[game.scene]].sort((a, b) => a - b)
