@@ -59,6 +59,24 @@
            font-family: sans-serif; font-weight: 700; text-shadow: 0 2px 6px #000; pointer-events: none; }
   .missX.warm { color: #f0c26b; font-size: 40px; opacity: .92;
                 text-shadow: 0 0 10px rgba(240,194,107,.65), 0 2px 6px #000; }
+  /* Score floaters: reward/penalty legible at the click point, not
+     only in the header HUD. One gain + one loss at a time; staged
+     states never create them, so screenshots stay clean. */
+  .floater { position: absolute; z-index: 3; pointer-events: none; white-space: nowrap;
+             font-family: sans-serif; font-weight: 700; font-variant-numeric: tabular-nums;
+             text-shadow: 0 2px 4px rgba(15,23,42,.85); }
+  .floater.gain { font-size: 18px; color: #fbbf24; animation: floatGain .85s cubic-bezier(.22,1,.36,1) forwards; }
+  .floater.loss { font-size: 16px; color: #f87171; animation: floatLoss .7s ease-out forwards; }
+  @keyframes floatGain {
+    from { transform: translate(-50%, -160%); opacity: 1; }
+    53% { opacity: 1; }
+    to { transform: translate(-50%, calc(-160% - 28px)); opacity: 0; }
+  }
+  @keyframes floatLoss {
+    from { transform: translate(-50%, -190%); opacity: 1; }
+    50% { opacity: 1; }
+    to { transform: translate(-50%, calc(-190% - 18px)); opacity: 0; }
+  }
   #badge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5;
            width: 52px; height: 52px; border-radius: 50%; text-align: center;
            background: radial-gradient(circle at 35% 30%, #1b2b4d, #111c33 72%);
@@ -139,6 +157,11 @@
   @media (prefers-reduced-motion: reduce) {
     .hintGlow { animation: none; opacity: 1; box-shadow: 0 0 34px 12px rgba(255,214,120,.55); }
     .card img { transition: none; }
+    .floater.gain, .floater.loss { animation: floatFade .6s ease-out forwards; }
+  }
+  @keyframes floatFade {
+    from { transform: translate(-50%, -170%); opacity: 1; }
+    to { transform: translate(-50%, -170%); opacity: 0; }
   }
 </style>
 </head>
