@@ -59,7 +59,7 @@ export const SCENES = [
       { x: 0.41, y: 0.85, r: 0.06, subtletyRank: 2, label: "The brown dog turned white", chip: "Dog white" },
       { x: 0.79, y: 0.8, r: 0.09, subtletyRank: 4, label: "The bicycle turned red", chip: "Bicycle red" },
       { x: 0.93, y: 0.28, r: 0.07, subtletyRank: 1, label: "The pine baubles turned blue", chip: "Baubles blue" },
-      { x: 0.045, y: 0.72, r: 0.065, subtletyRank: 3, label: "The pumpkins turned white", chip: "Pumpkins white" },
+      { x: 0.068, y: 0.72, r: 0.065, hitR: 0.075, subtletyRank: 3, label: "The pumpkins turned white", chip: "Pumpkins white" },
     ],
   },
 ];
