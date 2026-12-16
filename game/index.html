@@ -84,7 +84,7 @@
   .slot { font-size: 15px; font-weight: 600; padding: 5px 13px; border-radius: 999px; white-space: nowrap;
           background: rgba(255,255,255,.03); border: 1.5px dashed rgba(210,224,240,.72); color: rgba(232,241,250,.82); font-family: sans-serif; }
   #hintBtn { align-self: center; font-family: Georgia, serif; font-size: 15px; font-weight: 700; letter-spacing: 1px;
-             padding: 8px 14px; border-radius: 9px; border: 1.5px solid #d8ab5e; cursor: pointer;
+             min-width: 88px; padding: 8px 18px; border-radius: 9px; border: 1.5px solid #d8ab5e; cursor: pointer;
              background: linear-gradient(180deg, #b57a28, #96631f); color: #141b29;
              box-shadow: 0 4px 10px rgba(0,0,0,.4); white-space: nowrap; }
   #hintBtn:hover { filter: brightness(1.08); }
@@ -153,7 +153,7 @@
       <div id="message"></div>
       <div id="chips"></div>
     </div>
-    <button id="hintBtn">HINT (H)</button>
+    <button id="hintBtn" title="Hint (shortcut: H)" aria-label="Hint (shortcut H)">HINT</button>
   </div>
   <div id="cards"></div>
   <div id="clear"><div class="box">
