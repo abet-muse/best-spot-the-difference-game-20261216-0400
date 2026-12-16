@@ -34,7 +34,10 @@
      accent elements above shrink away. */
   body[data-scene="1"] { background: radial-gradient(1200px 700px at 50% -10%, #1b3b30 0%, #0d211b 55%, #071310 100%); }
   body[data-scene="2"] { background: radial-gradient(1200px 700px at 50% -10%, #33241c 0%, #1a1310 55%, #0e0a09 100%); }
-  #sceneName { flex: 1; text-align: center; font-style: normal; font-size: 20px; font-weight: 600; line-height: 1.2; white-space: nowrap; color: var(--accent, rgba(243,234,210,.84)); }
+  #sceneName { flex: 1; text-align: center; font-style: normal; font-size: 20px; font-weight: 600; line-height: 1.15; white-space: nowrap; color: var(--accent, rgba(243,234,210,.84)); }
+  #sceneName .sceneTag { display: block; font-size: 13px; font-weight: 600; font-style: italic;
+                         letter-spacing: 1.6px; color: var(--accent-soft, rgba(243,234,210,.6));
+                         text-shadow: 0 1px 6px rgba(0,0,0,.6); }
   .hud-metrics { display: inline-flex; align-items: center; gap: 14px; height: 36px; padding: 0 14px;
                  border-radius: 8px; background: rgba(8,15,28,.55);
                  border: 1px solid rgba(255,255,255,.08); white-space: nowrap; }
@@ -176,6 +179,8 @@
                font-size: 17px; font-weight: 700; color: #f7ecd2; text-shadow: 0 1px 2px rgba(0,0,0,.75);
                display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   .card .cap span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .cap .cardTag { display: block; font-size: 13px; font-weight: 600; font-style: italic;
+                         letter-spacing: .6px; color: rgba(247,236,210,.78); }
   .card .cap small { flex-shrink: 0; font-size: 15px; font-weight: 700; color: #f7f4eb; font-family: sans-serif;
                      font-variant-numeric: tabular-nums; white-space: nowrap;
                      padding: 3px 9px; border-radius: 999px; line-height: 1.2;
@@ -224,13 +229,22 @@
   #cover { position: fixed; inset: 0; z-index: 20; display: none; overflow: hidden;
            background: #0a1122; }
   #cover.show { display: block; }
-  #cover .hero { position: absolute; inset: 0; width: 100%; height: 100%;
+  /* Hero zoomed and lifted so the crimson locomotive's face and
+     headlamp stage the upper-right third above the inset instead
+     of hiding behind it; the crescent moon leaves the hero crop
+     but stays readable inside both inset twins. */
+  #cover .hero { position: absolute; width: 1500px; height: 844px;
+                 left: -70px; top: -262px;
                  object-fit: cover; object-position: 62% 42%;
-                 filter: saturate(1.1) contrast(1.06) brightness(.96); }
+                 filter: saturate(1.16) contrast(1.07) brightness(1.03); }
+  #cover .lampGlow { position: absolute; inset: 0; pointer-events: none;
+                 background: radial-gradient(circle 300px at 76% 27%,
+                   rgba(255,190,90,.34) 0%, rgba(255,170,70,.12) 42%,
+                   transparent 72%); }
   #cover .veil { position: absolute; inset: 0;
-                 background: linear-gradient(90deg, rgba(7,12,26,.94) 0%, rgba(7,12,26,.82) 34%, rgba(7,12,26,.28) 58%, rgba(7,12,26,.12) 100%),
-                             linear-gradient(0deg, rgba(7,12,26,.92) 0%, transparent 34%),
-                             linear-gradient(180deg, rgba(7,12,26,.55) 0%, transparent 26%); }
+                 background: linear-gradient(90deg, rgba(7,12,26,.94) 0%, rgba(7,12,26,.80) 34%, rgba(7,12,26,.20) 58%, rgba(7,12,26,.05) 100%),
+                             linear-gradient(0deg, rgba(7,12,26,.92) 0%, transparent 30%),
+                             linear-gradient(180deg, rgba(7,12,26,.42) 0%, transparent 22%); }
   #cover .mast { position: absolute; left: 54px; top: 64px; width: 560px; }
   #cover .eyebrow { font-family: sans-serif; font-size: 15px; font-weight: 700;
                     letter-spacing: 4.5px; color: #f0cd78; }
@@ -253,7 +267,7 @@
   #cover .keys { margin-top: 14px; font-family: sans-serif; font-size: 13.5px;
                  letter-spacing: 1px; color: rgba(247,244,235,.78);
                  text-shadow: 0 1px 6px rgba(0,0,0,.9); }
-  #cover .proof { position: absolute; right: 40px; bottom: 118px; width: 736px; }
+  #cover .proof { position: absolute; right: 40px; bottom: 108px; width: 736px; }
   #cover .proof .lbl { display: inline-block; font-family: sans-serif; font-size: 13px;
                        font-weight: 700; letter-spacing: 3px; color: #f3e2b3;
                        margin-bottom: 8px; padding: 4px 10px; border-radius: 6px;
@@ -309,6 +323,18 @@
   #cover .sceneCard .cap small { font-family: sans-serif; font-size: 13px; font-weight: 700;
                                  color: #ffd98a; letter-spacing: 1px; }
   #cover .sceneCard:hover img { filter: brightness(1.04) saturate(1.08); }
+  /* Cover chapter cards wear each scene's lighting colour — the
+     same ice / leaf / amber accents as in-game — so the three
+     chapters are colour-coded from the first frame. */
+  #cover .sceneCard[data-scene="0"] { border-color: rgba(159,208,255,.65); }
+  #cover .sceneCard[data-scene="1"] { border-color: rgba(127,224,178,.65); }
+  #cover .sceneCard[data-scene="2"] { border-color: rgba(255,195,122,.65); }
+  #cover .sceneCard[data-scene="0"] .cap small { color: #9fd0ff; }
+  #cover .sceneCard[data-scene="1"] .cap small { color: #7fe0b2; }
+  #cover .sceneCard[data-scene="2"] .cap small { color: #ffc37a; }
+  #cover .sceneCard .cap .cardTag { display: block; font-size: 12.5px; font-weight: 600;
+                                    font-style: italic; letter-spacing: .5px;
+                                    color: rgba(247,236,210,.8); }
   #cover .sceneCard:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
 </style>
 </head>
@@ -349,6 +375,7 @@
 </div>
 <div id="cover" role="dialog" aria-label="Frostlight: Second Snowfall — start screen">
   <img class="hero" src="assets/station-b.jpg" alt="">
+  <div class="lampGlow"></div>
   <div class="veil"></div>
   <div class="mast">
     <div class="eyebrow">A SPOT-THE-DIFFERENCE HUNT</div>
@@ -356,12 +383,13 @@
     <div class="sub">SECOND SNOWFALL</div>
     <div class="rule"></div>
     <p class="how">Two pictures. <b>Five things changed in each scene</b>
-      while the snow fell. Find them all — before the clock runs out.</p>
+      while the snow fell — from the night platform to first light
+      on Bakery Lane. Find them all before the clock runs out.</p>
     <button id="startBtn">▶&nbsp; START THE HUNT</button>
     <div class="keys">CLICK EITHER PICTURE · H = HINT · 1–3 = SCENES</div>
   </div>
   <div class="proof">
-    <div class="lbl">SCENE 1 · FROSTLIGHT STATION — THE HUNT SO FAR</div>
+    <div class="lbl">CHAPTER ONE · FROSTLIGHT STATION — THE HUNT SO FAR</div>
     <div class="twins">
       <div class="twin"><img src="assets/station-a.jpg" alt="Station as it was"><div class="tag">AS IT WAS</div>
         <div class="coverRing tick-br" style="left:17.8%;top:24%"><div class="tick">✓</div></div>
@@ -383,11 +411,14 @@
   </div>
   <div class="scenes">
     <button class="sceneCard" data-scene="0"><img src="assets/station-a.jpg" alt="">
-      <span class="cap">Scene 1 · Frostlight Station <small>3 LEFT</small></span></button>
+      <span class="cap"><span>Chapter One · Frostlight Station
+        <em class="cardTag">Nightfall on the platform</em></span><small>3 LEFT</small></span></button>
     <button class="sceneCard" data-scene="1"><img src="assets/glasshouse-a.jpg" alt="">
-      <span class="cap">Scene 2 · The Glasshouse <small>5 TO FIND</small></span></button>
+      <span class="cap"><span>Chapter Two · The Glasshouse
+        <em class="cardTag">Warm glass, cold snow</em></span><small>5 TO FIND</small></span></button>
     <button class="sceneCard" data-scene="2"><img src="assets/bakery-a.jpg" alt="">
-      <span class="cap">Scene 3 · Bakery Lane <small>5 TO FIND</small></span></button>
+      <span class="cap"><span>Chapter Three · Bakery Lane
+        <em class="cardTag">First light on the lane</em></span><small>5 TO FIND</small></span></button>
   </div>
 </div>
 <script type="module" src="src/main.js"></script>
