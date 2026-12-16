@@ -104,6 +104,7 @@ function paint() {
   });
 
   $("clear").classList.toggle("show", game.cleared);
+  $("hintBtn").disabled = game.cleared;
   if (game.cleared) {
     $("clearText").textContent =
       scene.name + " solved with " + game.misses[game.scene] +
