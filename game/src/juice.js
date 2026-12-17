@@ -12,13 +12,26 @@
 const SPARKS = 12;
 
 export function burstMarkup({ x, y, staged = false, size } = {}) {
+  // Edge-aware size (pass 184): a fixed 132px burst centred on an
+  // edge difference (glasshouse oranges x~93%) had its outer wave
+  // ring and sparks hard-clipped by the plate border, reading as
+  // an overflow bug. Cap the diameter so the whole burst stays
+  // >=4px inside the 624x351 plate, centre anchored on the
+  // difference; 64px floor keeps corner bursts legible (minimal
+  // corner bleed beats collapsing into a dot). Spark travel
+  // scales with size so a clamped burst keeps its proportions.
+  if (!size) {
+    const dx = Math.min(x, 100 - x) / 100 * 624 - 4;
+    const dy = Math.min(y, 100 - y) / 100 * 351 - 4;
+    size = Math.round(Math.max(64, Math.min(132, 2 * Math.min(dx, dy))));
+  }
   const sparks = Array.from({ length: SPARKS }, (_, i) => {
     const a = (360 / SPARKS) * i + (i % 2 ? 9 : -6);
-    const d = i % 2 ? 46 : 60; // two radii, not a halo
+    const d = Math.round((i % 2 ? 46 : 60) * size / 132); // two radii, not a halo
     const cls = i % 3 === 0 ? "star" : i % 3 === 1 ? "teal" : "";
     return `<span class="jb-spark ${cls}" style="--a:${a}deg;--d:${d}px"></span>`;
   }).join("");
-  const style = `left:${x}%;top:${y}%` + (size ? `;--juice-size:${size}px` : "");
+  const style = `left:${x}%;top:${y}%;--juice-size:${size}px`;
   return `<div class="juiceBurst${staged ? " juiceBurst--staged juiceStaged" : ""}"
     style="${style}" aria-hidden="true">
     <div class="jb-wave"></div><div class="jb-ring"></div>
