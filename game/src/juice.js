@@ -53,7 +53,7 @@ export function discoveryMarkup({ x, y, combo = 0, staged = false,
                                   badgeDx = 132, badgeDy = -104, size } = {}) {
   const badge = comboMarkup({ combo, staged,
     style: `left:calc(${x}% + ${badgeDx}px);top:calc(${y}% + ${badgeDy}px);` +
-           `transform:translate(-50%,-50%) rotate(-6deg)` });
+           `transform:translate(-50%,-50%) rotate(-4deg)` });
   return burstMarkup({ x, y, staged, size }) + badge;
 }
 
