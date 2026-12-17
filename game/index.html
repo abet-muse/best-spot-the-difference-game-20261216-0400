@@ -309,8 +309,14 @@
     box-shadow: 0 0 0 2.5px rgba(24,16,4,.92), 0 2px 10px rgba(0,0,0,.55),
                 0 0 14px rgba(255,209,102,.6); }
   .juiceBurst .jb-tick { position: absolute; top: 16%; right: 16%;
-    width: 30px; height: 30px; border-radius: 50%; background: #0e766c;
-    border: 2.5px solid #d9f7f2; color: #f4fffd; font-size: 18px;
+    /* Tick scales with the (possibly edge-clamped) burst size:
+       30px at full 132px, ~22px floor so a 79px burst is not
+       crowded by a full-size tick. */
+    width: max(22px, calc(var(--juice-size) * .227));
+    height: max(22px, calc(var(--juice-size) * .227));
+    border-radius: 50%; background: #0e766c;
+    border: 2.5px solid #d9f7f2; color: #f4fffd;
+    font-size: max(13px, calc(var(--juice-size) * .136));
     font-family: sans-serif; font-weight: 700; display: flex;
     align-items: center; justify-content: center;
     box-shadow: 0 2px 8px rgba(0,0,0,.5); }
