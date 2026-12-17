@@ -12,7 +12,7 @@
 const SPARKS = 12;
 
 export function burstMarkup({ x, y, staged = false, size } = {}) {
-  // Edge-aware size (pass 184): a fixed 132px burst centred on an
+  // Edge-aware size (pass 184): a fixed burst centred on an
   // edge difference (glasshouse oranges x~93%) had its outer wave
   // ring and sparks hard-clipped by the plate border, reading as
   // an overflow bug. Cap the diameter so the whole burst stays
@@ -20,10 +20,13 @@ export function burstMarkup({ x, y, staged = false, size } = {}) {
   // difference; 64px floor keeps corner bursts legible (minimal
   // corner bleed beats collapsing into a dot). Spark travel
   // scales with size so a clamped burst keeps its proportions.
+  // Pass 188: full-size cap 132 -> 112px (Gemini winner A) so the
+  // burst occludes less plate at thumbnail size; stroke widths
+  // unchanged so it still reads at 256px.
   if (!size) {
     const dx = Math.min(x, 100 - x) / 100 * 624 - 4;
     const dy = Math.min(y, 100 - y) / 100 * 351 - 4;
-    size = Math.round(Math.max(64, Math.min(132, 2 * Math.min(dx, dy))));
+    size = Math.round(Math.max(64, Math.min(112, 2 * Math.min(dx, dy))));
   }
   const sparks = Array.from({ length: SPARKS }, (_, i) => {
     const a = (360 / SPARKS) * i + (i % 2 ? 9 : -6);
