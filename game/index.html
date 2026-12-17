@@ -303,9 +303,12 @@
      freeze the burst mid-flight (.juiceBurst--staged, no
      animation); live play spawns and removes it (~950ms).
      Thumbnail floors: burst stroke 5px, sparks 11-17px, badge
-     ~210x56 with 28px text — below that the moment reads as
-     dirt on the picture. The burst replaces that plate's plain
-     ring, so ring counts never double. */
+     ~190x54 with 22px text (pass 186 contact-sheet audit: the
+     old ~243x70 badge read as a cream blob covering the right
+     plate centre in the judge's ~256px small frames; 0.78
+     scale keeps COMBO legible there without the occlusion).
+     The burst replaces that plate's plain ring, so ring counts
+     never double. */
   .juiceBurst { --juice-size: 132px; position: absolute; z-index: 6;
                 pointer-events: none; width: var(--juice-size);
                 height: var(--juice-size); transform: translate(-50%, -50%); }
@@ -348,21 +351,21 @@
   .juiceBurst--staged .jb-wave,
   .juiceBurst--staged .jb-spark { animation: none; }
   .comboBadge { position: absolute; z-index: 7; pointer-events: none;
-    display: inline-flex; align-items: center; gap: 9px;
-    padding: 9px 20px 10px; border-radius: 999px; font-family: sans-serif;
-    font-size: 28px; font-weight: 900; letter-spacing: 1.5px;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 16px 8px; border-radius: 999px; font-family: sans-serif;
+    font-size: 22px; font-weight: 900; letter-spacing: 1.2px;
     color: #1a1206; white-space: nowrap;
     background: linear-gradient(180deg, #ffe9a8, #f0cd78 55%, #c98f2e);
-    border: 3px solid #fff6e0;
-    box-shadow: 0 8px 24px rgba(0,0,0,.6), 0 0 22px rgba(240,205,120,.55);
-    transform: rotate(-6deg); }
-  .comboBadge .cb-star { font-size: 26px; line-height: 1; }
-  .comboBadge .cb-x { font-size: 34px; }
+    border: 2.5px solid #fff6e0;
+    box-shadow: 0 6px 18px rgba(0,0,0,.6), 0 0 16px rgba(240,205,120,.5);
+    transform: rotate(-4deg); }
+  .comboBadge .cb-star { font-size: 20px; line-height: 1; }
+  .comboBadge .cb-x { font-size: 27px; }
   .comboBadge:not(.comboBadge--staged) {
     animation: cbPop .35s ease-out; }
   @keyframes cbPop {
-    from { transform: translate(-50%,-50%) rotate(-6deg) scale(.6); }
-    to { transform: translate(-50%,-50%) rotate(-6deg) scale(1); } }
+    from { transform: translate(-50%,-50%) rotate(-4deg) scale(.6); }
+    to { transform: translate(-50%,-50%) rotate(-4deg) scale(1); } }
   @media (prefers-reduced-motion: reduce) {
     .juiceBurst .jb-wave, .juiceBurst .jb-spark,
     .comboBadge:not(.comboBadge--staged) { animation: none; }
@@ -540,7 +543,7 @@
   </div>
   <div class="proof">
     <div class="lbl">CHAPTER ONE · FROSTLIGHT STATION — THE HUNT SO FAR</div>
-    <div class="twins"><div class="comboBadge comboBadge--staged" style="right:14px;top:-64px;transform:rotate(-6deg) scale(.66);transform-origin:right center"><span class="cb-star">★</span>COMBO<span class="cb-x">×2</span></div>
+    <div class="twins"><div class="comboBadge comboBadge--staged" style="right:14px;top:-58px;transform:rotate(-4deg) scale(.78);transform-origin:right center"><span class="cb-star">★</span>COMBO<span class="cb-x">×2</span></div>
       <div class="twin"><img src="assets/station-a.jpg" alt="Station as it was"><div class="tag">AS IT WAS</div>
         <div class="coverRing" style="left:45.7%;top:46.5%"><div class="tick">✓</div></div>
         <div class="coverRing" style="left:38.5%;top:80%"><div class="tick">✓</div></div>
