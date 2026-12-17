@@ -197,6 +197,16 @@
   .card:not(.active) img { filter: brightness(0.92) saturate(0.95); }
   .card:not(.active):hover img { filter: brightness(1) saturate(1); }
   .card.active { border-color: var(--accent, #ffd166); box-shadow: 0 0 0 1px var(--accent-soft, rgba(255,209,102,.55)), 0 0 8px var(--accent-glow, rgba(255,209,102,.28)), 0 10px 26px rgba(0,0,0,.55); }
+  /* Inactive cards keep a whisper of their chapter colour — the same
+     ice / leaf / amber vocabulary as the cover cards — at resting
+     alpha so the active card (full accent + glow + pill) still leads
+     and the strip never reads as a rainbow bar. */
+  .card:not(.active)[data-scene="0"] { border-color: rgba(159,208,255,.30); }
+  .card:not(.active)[data-scene="1"] { border-color: rgba(127,224,178,.30); }
+  .card:not(.active)[data-scene="2"] { border-color: rgba(255,195,122,.30); }
+  .card:not(.active)[data-scene="0"] .cap small { color: rgba(159,208,255,.78); }
+  .card:not(.active)[data-scene="1"] .cap small { color: rgba(127,224,178,.78); }
+  .card:not(.active)[data-scene="2"] .cap small { color: rgba(255,195,122,.78); }
   .card .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 34px 14px 9px;
                background: linear-gradient(180deg, transparent, rgba(9,14,24,.68) 50%, rgba(9,14,24,.94));
                font-size: 17px; font-weight: 700; color: #f7ecd2; text-shadow: 0 1px 2px rgba(0,0,0,.75);
