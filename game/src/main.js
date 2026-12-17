@@ -307,6 +307,11 @@ function paint() {
     // Chapter Three clear (card jump) keeps the scene modal and
     // cycles on to Chapter One, still uncleared.
     const finale = allCleared(game);
+    // Text-only chapter progress (no dots: the 5 difference pips
+    // already own dot semantics in the status bar).
+    $("clearKicker").textContent = finale
+      ? "The whole night · 15 of 15"
+      : "Chapter " + (game.scene + 1) + " of 3";
     $("clearTitle").textContent =
       finale ? "ALL CHAPTERS CLEARED" : "SCENE CLEARED";
     if (finale) {
