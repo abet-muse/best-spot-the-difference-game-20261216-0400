@@ -153,8 +153,14 @@
   #badge .l { display: none; }
   #status { height: 92px; margin-top: 10px; display: flex; align-items: stretch; gap: 14px;
             background: linear-gradient(180deg, rgba(14,20,38,.96), rgba(8,12,24,.98));
-            border: 1px solid rgba(212,175,95,.16); border-radius: 14px; padding: 10px 16px;
-            box-shadow: inset 0 1px 0 rgba(0,0,0,.6), inset 0 -1px 0 rgba(0,0,0,.6); }
+            /* Chapter hairline: the status trough stays navy, but its
+               top edge wears the scene accent (ice / leaf / amber) so
+               the HUD band joins the chapter vocabulary without
+               touching gold rings or the seam badge. */
+            border: 1px solid rgba(var(--accent-rgb,212,175,95),.28);
+            border-top-color: rgba(var(--accent-rgb,212,175,95),.65);
+            border-radius: 14px; padding: 10px 16px;
+            box-shadow: inset 0 1px 0 rgba(var(--accent-rgb,212,175,95),.18), inset 0 -1px 0 rgba(0,0,0,.6); }
   #leftBlock { display: flex; flex-direction: column; justify-content: space-between; padding: 1px 0; }
   /* Proof count: found and left in one glanceable line, so the
      count agreement (rings = chips, slots = left) reads without
